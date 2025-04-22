@@ -8,21 +8,29 @@ async function throwIfResNotOk(res: Response) {
 }
 
 export async function apiRequest<T = any>(
-  method: string | RequestInit,
+  methodOrUrl: string | RequestInit,
   url?: string,
   data?: any,
-): Promise<Response> {
+): Promise<T> {
+  let response: Response;
+  
   // Handle overloaded function signature
-  if (typeof method !== 'string') {
+  if (typeof methodOrUrl === 'string' && url === undefined) {
+    // If only URL is provided (GET request)
+    response = await fetch(methodOrUrl, {
+      method: 'GET',
+      credentials: "include",
+    });
+  } else if (typeof methodOrUrl !== 'string') {
     // If first param is options object
-    return fetch(method as unknown as string, {
-      ...method as RequestInit,
+    response = await fetch(methodOrUrl as unknown as string, {
+      ...methodOrUrl as RequestInit,
       credentials: "include",
     });
   } else {
     // Normal usage with method, url, and data
     const options: RequestInit = {
-      method,
+      method: methodOrUrl,
       credentials: "include",
     };
     
@@ -34,8 +42,11 @@ export async function apiRequest<T = any>(
       options.body = JSON.stringify(data);
     }
     
-    return fetch(url!, options);
+    response = await fetch(url!, options);
   }
+
+  await throwIfResNotOk(response);
+  return await response.json();
 }
 
 export async function apiRequestPost<T = any>(
