@@ -233,6 +233,96 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.status(500).json({ message: "Failed to create car rental" });
     }
   });
+  
+  // Development endpoint to seed data
+  app.post('/api/seed/destinations', async (req, res) => {
+    try {
+      // Add initial destinations
+      const initialDestinations = [
+        {
+          name: "Tel Aviv",
+          country: "Israel",
+          countryCode: "IL",
+          airportCode: "TLV",
+          imageUrl: "https://images.unsplash.com/photo-1544971587-b842c27f8e1b?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&h=675&q=80"
+        },
+        {
+          name: "New York",
+          country: "United States",
+          countryCode: "US",
+          airportCode: "JFK",
+          imageUrl: "https://images.unsplash.com/photo-1496442226666-8d4d0e62e6e9?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&h=675&q=80"
+        },
+        {
+          name: "London",
+          country: "United Kingdom",
+          countryCode: "GB",
+          airportCode: "LHR",
+          imageUrl: "https://images.unsplash.com/photo-1513635269975-59663e0ac1ad?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&h=675&q=80"
+        },
+        {
+          name: "Paris",
+          country: "France",
+          countryCode: "FR",
+          airportCode: "CDG",
+          imageUrl: "https://images.unsplash.com/photo-1499856871958-5b9627545d1a?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&h=675&q=80"
+        },
+        {
+          name: "Bangkok",
+          country: "Thailand",
+          countryCode: "TH",
+          airportCode: "BKK",
+          imageUrl: "https://images.unsplash.com/photo-1508009603885-50cf7c8dd861?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&h=675&q=80"
+        },
+        {
+          name: "Tokyo",
+          country: "Japan",
+          countryCode: "JP",
+          airportCode: "HND",
+          imageUrl: "https://images.unsplash.com/photo-1536098561742-ca998e48cbcc?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&h=675&q=80"
+        },
+        {
+          name: "Singapore",
+          country: "Singapore",
+          countryCode: "SG",
+          airportCode: "SIN",
+          imageUrl: "https://images.unsplash.com/photo-1525625293386-3f8f99389edd?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&h=675&q=80"
+        },
+        {
+          name: "Los Angeles",
+          country: "United States",
+          countryCode: "US",
+          airportCode: "LAX",
+          imageUrl: "https://images.unsplash.com/photo-1515896769750-31548aa180ed?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&h=675&q=80"
+        },
+        {
+          name: "San Francisco",
+          country: "United States",
+          countryCode: "US",
+          airportCode: "SFO",
+          imageUrl: "https://images.unsplash.com/photo-1501594907352-04cda38ebc29?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&h=675&q=80"
+        },
+        {
+          name: "Chicago",
+          country: "United States",
+          countryCode: "US",
+          airportCode: "ORD",
+          imageUrl: "https://images.unsplash.com/photo-1477959858617-67f85cf4f1df?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&h=675&q=80"
+        }
+      ];
+      
+      let seededCount = 0;
+      for (const dest of initialDestinations) {
+        await storage.createDestination(dest);
+        seededCount++;
+      }
+      
+      res.json({ success: true, message: `Seeded ${seededCount} destinations` });
+    } catch (error) {
+      console.error('Error seeding data:', error);
+      res.status(500).json({ error: 'Internal server error during seeding' });
+    }
+  });
 
   return httpServer;
 }
