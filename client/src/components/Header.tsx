@@ -37,7 +37,7 @@ const Header: React.FC<HeaderProps> = ({ className }) => {
                 fill="#0770E3"
               />
               <path
-                d="M40 9h2l3 7.5L48 9h2l-4 11h-2l-4-11ZM53 9h2v11h-2V9ZM59 9h2v9h5v2h-7V9ZM72 9h9v2h-7v3h5v2h-5v2h7v2h-9V9ZM88 9h2v11h-2v-9h-3v-2h3ZM95 9h-1.5v11h2V9z"
+                d="M40 9h2v4h4v-4h2v11h-2v-5h-4v5h-2V9ZM53 9h2l3 7.5L61 9h2l-4 11h-2l-4-11ZM67 9h2v9h5v2h-7V9ZM81 14h-3v4h-2V9h6.5c1.93 0 3.5 1.12 3.5 2.5 0 .94-.71 1.73-1.7 2.12l1.9 4.38h-2.1L82 14zm-3-2h4.5c.83 0 1.5-.45 1.5-1s-.67-1-1.5-1H78v2ZM98 16h-6v-2h6c.55 0 1-.45 1-1s-.45-1-1-1h-4c-1.66 0-3-1.34-3-3s1.34-3 3-3h5v2h-5c-.55 0-1 .45-1 1s.45 1 1 1h4c1.66 0 3 1.34 3 3s-1.34 3-3 3ZM109 9h2v9h5v2h-7V9Z"
                 fill="#fff"
               />
             </svg>

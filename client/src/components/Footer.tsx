@@ -45,7 +45,7 @@ const Footer: React.FC = () => {
         </div>
         
         <div className="text-sm text-gray-500 border-t border-gray-300 pt-6">
-          <p>© 2025 Silvot Ltd</p>
+          <p>© 2025 Tripkal Ltd</p>
         </div>
       </div>
     </footer>
