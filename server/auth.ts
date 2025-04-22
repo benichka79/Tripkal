@@ -92,7 +92,7 @@ export function setupAuth(app: Express) {
         username,
         email,
         password: hashedPassword,
-        isAdmin: false, // Default to non-admin
+        isAdmin: req.body.isAdmin === true, // Use isAdmin from request or default to false
       });
 
       // Log the user in after registration

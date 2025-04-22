@@ -114,6 +114,55 @@ export class MemStorage implements IStorage {
         country: "France",
         countryCode: "FR",
         airportCode: "CDG",
+        imageUrl: "https://images.unsplash.com/photo-1502602898657-3e91760cbb34?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&h=675&q=80"
+      },
+      {
+        name: "Tokyo",
+        country: "Japan",
+        countryCode: "JP",
+        airportCode: "NRT",
+        imageUrl: "https://images.unsplash.com/photo-1503899036084-c55cdd92da26?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&h=675&q=80"
+      },
+      {
+        name: "Sydney",
+        country: "Australia",
+        countryCode: "AU",
+        airportCode: "SYD",
+        imageUrl: "https://images.unsplash.com/photo-1506973035872-a4ec16b8e8d9?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&h=675&q=80"
+      },
+      {
+        name: "Singapore",
+        country: "Singapore",
+        countryCode: "SG",
+        airportCode: "SIN",
+        imageUrl: "https://images.unsplash.com/photo-1525625293386-3f8f99389edd?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&h=675&q=80"
+      },
+      {
+        name: "Los Angeles",
+        country: "United States",
+        countryCode: "US",
+        airportCode: "LAX",
+        imageUrl: "https://images.unsplash.com/photo-1515896769750-31548aa180ed?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&h=675&q=80"
+      },
+      {
+        name: "San Francisco",
+        country: "United States",
+        countryCode: "US",
+        airportCode: "SFO",
+        imageUrl: "https://images.unsplash.com/photo-1501594907352-04cda38ebc29?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&h=675&q=80"
+      },
+      {
+        name: "Chicago",
+        country: "United States",
+        countryCode: "US",
+        airportCode: "ORD",
+        imageUrl: "https://images.unsplash.com/photo-1477959858617-67f85cf4f1df?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&h=675&q=80"
+      },
+      {
+        name: "Paris",
+        country: "France",
+        countryCode: "FR",
+        airportCode: "CDG",
         imageUrl: "https://images.unsplash.com/photo-1499856871958-5b9627545d1a?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&h=675&q=80"
       },
       {
@@ -184,7 +233,11 @@ export class MemStorage implements IStorage {
   
   async createDestination(insertDestination: InsertDestination): Promise<Destination> {
     const id = this.destinationCurrentId++;
-    const destination: Destination = { ...insertDestination, id };
+    const destination: Destination = { 
+      ...insertDestination, 
+      id,
+      imageUrl: insertDestination.imageUrl || null 
+    };
     this.destinations.set(id, destination);
     return destination;
   }
@@ -210,16 +263,22 @@ export class MemStorage implements IStorage {
       (flight) => 
         flight.originId === originId &&
         flight.destinationId === destinationId &&
-        flight.departureDate.toISOString().split('T')[0] === departureDateString &&
+        flight.departureDate === departureDateString &&
         (returnDate ? 
-          flight.returnDate?.toISOString().split('T')[0] === returnDate.toISOString().split('T')[0] : 
+          flight.returnDate === returnDate.toISOString().split('T')[0] : 
           true)
     );
   }
   
   async createFlight(insertFlight: InsertFlight): Promise<Flight> {
     const id = this.flightCurrentId++;
-    const flight: Flight = { ...insertFlight, id };
+    const flight: Flight = { 
+      ...insertFlight, 
+      id,
+      returnDate: insertFlight.returnDate || null,
+      stopCount: insertFlight.stopCount || 0,
+      isDirect: insertFlight.isDirect || false
+    };
     this.flights.set(id, flight);
     return flight;
   }
@@ -241,7 +300,11 @@ export class MemStorage implements IStorage {
   
   async createHotel(insertHotel: InsertHotel): Promise<Hotel> {
     const id = this.hotelCurrentId++;
-    const hotel: Hotel = { ...insertHotel, id };
+    const hotel: Hotel = { 
+      ...insertHotel, 
+      id,
+      imageUrl: insertHotel.imageUrl || null 
+    };
     this.hotels.set(id, hotel);
     return hotel;
   }
@@ -263,7 +326,11 @@ export class MemStorage implements IStorage {
   
   async createCarRental(insertCarRental: InsertCarRental): Promise<CarRental> {
     const id = this.carRentalCurrentId++;
-    const carRental: CarRental = { ...insertCarRental, id };
+    const carRental: CarRental = { 
+      ...insertCarRental, 
+      id,
+      imageUrl: insertCarRental.imageUrl || null 
+    };
     this.carRentals.set(id, carRental);
     return carRental;
   }

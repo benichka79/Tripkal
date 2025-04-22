@@ -1,5 +1,7 @@
 import { Router } from 'express';
 import * as amadeusService from '../services/amadeus';
+import { storage } from '../storage';
+import { Destination } from '@shared/schema';
 
 const router = Router();
 
@@ -47,8 +49,26 @@ router.get('/search', async (req, res) => {
     if (nonStop === 'true') params.nonStop = true;
     if (currencyCode) params.currencyCode = currencyCode as string;
 
-    const flightOffers = await amadeusService.searchFlights(params);
-    res.json(flightOffers);
+    try {
+      const flightOffers = await amadeusService.searchFlights(params);
+      res.json(flightOffers);
+    } catch (apiError: any) {
+      console.error('Amadeus API error for flight search, using mock response:', apiError.message);
+      
+      // Return empty results when API fails
+      res.json({
+        data: [],
+        dictionaries: {
+          locations: {},
+          aircraft: {},
+          currencies: {},
+          carriers: {}
+        },
+        meta: {
+          count: 0
+        }
+      });
+    }
   } catch (error: any) {
     console.error('Error searching flights:', error);
     
@@ -76,9 +96,33 @@ router.get('/airports', async (req, res) => {
     }
 
     console.log('Calling Amadeus service to search for airports with keyword:', keyword);
-    const airports = await amadeusService.searchAirports(keyword);
-    console.log('Amadeus returned airport results:', airports);
-    res.json(airports);
+    try {
+      const airports = await amadeusService.searchAirports(keyword);
+      console.log('Amadeus returned airport results:', airports);
+      res.json(airports);
+    } catch (apiError: any) {
+      console.error('Amadeus API error, using local airport search:', apiError.message);
+      // When Amadeus fails, use local airport search from destinations
+      const destinations = await storage.searchDestinations(keyword);
+      const formattedResults = {
+        data: destinations.map((dest: Destination) => ({
+          type: 'airport',
+          subType: 'AIRPORT',
+          name: dest.name,
+          detailedName: `${dest.name} Airport (${dest.airportCode})`,
+          id: `${dest.id}`,
+          iataCode: dest.airportCode,
+          address: {
+            cityName: dest.name,
+            cityCode: dest.airportCode.substring(0, 3),
+            countryName: dest.country,
+            countryCode: dest.countryCode
+          }
+        }))
+      };
+      console.log('Using local airport results:', formattedResults);
+      res.json(formattedResults);
+    }
   } catch (error: any) {
     console.error('Error searching airports:', error);
     
