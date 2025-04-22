@@ -7,6 +7,14 @@ import {
 import { getQueryFn, apiRequest, queryClient } from "../lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 
+// Helper function to handle response errors
+async function throwIfResNotOk(res: Response) {
+  if (!res.ok) {
+    const text = (await res.text()) || res.statusText;
+    throw new Error(`${res.status}: ${text}`);
+  }
+}
+
 // Define User type
 interface User {
   id: number;
@@ -51,6 +59,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const loginMutation = useMutation({
     mutationFn: async (credentials: LoginData) => {
       const res = await apiRequest("POST", "/api/login", credentials);
+      await throwIfResNotOk(res);
       return await res.json();
     },
     onSuccess: (user: User) => {
@@ -72,6 +81,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const registerMutation = useMutation({
     mutationFn: async (credentials: RegisterData) => {
       const res = await apiRequest("POST", "/api/register", credentials);
+      await throwIfResNotOk(res);
       return await res.json();
     },
     onSuccess: (user: User) => {
@@ -92,7 +102,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const logoutMutation = useMutation({
     mutationFn: async () => {
-      await apiRequest("POST", "/api/logout");
+      const res = await apiRequest("POST", "/api/logout");
+      await throwIfResNotOk(res);
     },
     onSuccess: () => {
       queryClient.setQueryData(["/api/user"], null);

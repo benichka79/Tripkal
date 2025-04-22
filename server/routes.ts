@@ -4,8 +4,12 @@ import { storage } from "./storage";
 import { insertDestinationSchema, insertFlightSchema, insertHotelSchema, insertCarRentalSchema } from "@shared/schema";
 import { z } from "zod";
 import flightsRouter from "./api/flights";
+import { setupAuth } from "./auth";
 
 export async function registerRoutes(app: Express): Promise<Server> {
+  // Set up authentication routes
+  setupAuth(app);
+  
   // Create HTTP server
   const httpServer = createServer(app);
 

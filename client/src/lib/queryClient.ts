@@ -8,16 +8,34 @@ async function throwIfResNotOk(res: Response) {
 }
 
 export async function apiRequest<T = any>(
-  url: string,
-  options?: RequestInit,
-): Promise<T> {
-  const res = await fetch(url, {
-    ...options,
-    credentials: "include",
-  });
-
-  await throwIfResNotOk(res);
-  return await res.json();
+  method: string | RequestInit,
+  url?: string,
+  data?: any,
+): Promise<Response> {
+  // Handle overloaded function signature
+  if (typeof method !== 'string') {
+    // If first param is options object
+    return fetch(method as unknown as string, {
+      ...method as RequestInit,
+      credentials: "include",
+    });
+  } else {
+    // Normal usage with method, url, and data
+    const options: RequestInit = {
+      method,
+      credentials: "include",
+    };
+    
+    if (data) {
+      options.headers = { 
+        "Content-Type": "application/json",
+        ...options.headers
+      };
+      options.body = JSON.stringify(data);
+    }
+    
+    return fetch(url!, options);
+  }
 }
 
 export async function apiRequestPost<T = any>(
