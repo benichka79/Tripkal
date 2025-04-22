@@ -63,7 +63,7 @@ const Footer: React.FC = () => {
         </div>
         
         <div className="text-sm text-gray-500 border-t border-gray-300 pt-6">
-          <p>© 2023 Skyscanner Ltd</p>
+          <p>© 2025 Silvot Ltd</p>
         </div>
       </div>
     </footer>
