@@ -19,7 +19,7 @@ const Home: React.FC = () => {
       {/* Hero Section */}
       <section className="bg-[#002A3A] text-white pt-4 pb-8">
         <div className="container mx-auto px-4">
-          <h1 className="text-2xl md:text-3xl font-bold mb-6">Millions of flights. Discover your next destination.</h1>
+          <h1 className="text-2xl md:text-3xl font-bold mb-6">Silvot: Millions of flights. Discover your next destination.</h1>
           
           {/* Search Form */}
           <SearchForm type="flights" />
