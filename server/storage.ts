@@ -8,7 +8,14 @@ import {
 import { db } from "./db";
 import { eq, and, ilike, or, sql } from "drizzle-orm";
 
+import session from "express-session";
+import connectPgSimple from "connect-pg-simple";
+import { pool } from "./db";
+
 export interface IStorage {
+  // Session store
+  sessionStore: session.Store;
+  
   // User methods
   getUser(id: number): Promise<User | undefined>;
   getUserByUsername(username: string): Promise<User | undefined>;
@@ -52,6 +59,8 @@ export class MemStorage implements IStorage {
   private flightCurrentId: number;
   private hotelCurrentId: number;
   private carRentalCurrentId: number;
+  
+  public sessionStore: session.Store;
 
   constructor() {
     this.users = new Map();
@@ -65,6 +74,12 @@ export class MemStorage implements IStorage {
     this.flightCurrentId = 1;
     this.hotelCurrentId = 1;
     this.carRentalCurrentId = 1;
+    
+    // Create in-memory session store
+    const MemoryStore = require('memorystore')(session);
+    this.sessionStore = new MemoryStore({
+      checkPeriod: 86400000 // prune expired entries every 24h
+    });
     
     // Initialize with some demo data
     this.initializeData();
@@ -251,6 +266,18 @@ export class MemStorage implements IStorage {
 }
 
 export class DatabaseStorage implements IStorage {
+  public sessionStore: session.Store;
+  
+  constructor() {
+    // Create PostgreSQL session store
+    const PgSessionStore = connectPgSimple(session);
+    this.sessionStore = new PgSessionStore({
+      pool,
+      tableName: 'session',
+      createTableIfMissing: true,
+    });
+  }
+  
   // User methods
   async getUser(id: number): Promise<User | undefined> {
     const [user] = await db.select().from(users).where(eq(users.id, id));
