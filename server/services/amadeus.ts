@@ -2,7 +2,7 @@ import axios from 'axios';
 
 const AMADEUS_API_KEY = process.env.AMADEUS_API_KEY;
 const AMADEUS_API_SECRET = process.env.AMADEUS_API_SECRET;
-const AMADEUS_BASE_URL = 'https://test.api.amadeus.com'; // Using test endpoint initially, change to production later
+const AMADEUS_BASE_URL = 'https://api.amadeus.com'; // Production endpoint
 
 interface AmadeusToken {
   access_token: string;
@@ -107,7 +107,8 @@ export async function searchAirports(keyword: string) {
       {
         subType: 'AIRPORT,CITY',
         keyword,
-        'page[limit]': 10 
+        'page[limit]': 20,
+        view: 'FULL'
       }
     );
     console.log('Amadeus service: successfully received airports result');

@@ -21,6 +21,7 @@ import {
   Users
 } from 'lucide-react';
 import DatePicker from './DatePicker';
+import AirportInput from './AirportInput';
 
 interface SearchFormProps {
   type?: SearchType;
@@ -31,8 +32,14 @@ const formSchema = z.object({
   origin: z.string().min(2, {
     message: "Origin must be at least 2 characters.",
   }),
+  originCode: z.string().min(1, {
+    message: "Origin code is required.",
+  }),
   destination: z.string().min(2, {
     message: "Destination must be at least 2 characters.",
+  }),
+  destinationCode: z.string().min(1, {
+    message: "Destination code is required.",
   }),
   departDate: z.date().optional(),
   returnDate: z.date().optional(),
@@ -54,7 +61,9 @@ const SearchForm: React.FC<SearchFormProps> = ({ type = 'flights', className }) 
     resolver: zodResolver(formSchema),
     defaultValues: {
       origin: "Israel (IL)",
+      originCode: "IL",
       destination: "",
+      destinationCode: "",
       departDate: undefined,
       returnDate: undefined,
       travelers: {
@@ -71,18 +80,53 @@ const SearchForm: React.FC<SearchFormProps> = ({ type = 'flights', className }) 
   const handleSubmit = (data: SearchFormData) => {
     console.log('Search form data:', data);
     
-    switch (type) {
-      case 'flights':
-        setLocation('/flights?search=true');
-        break;
-      case 'hotels':
-        setLocation('/hotels?search=true');
-        break;
-      case 'carRental':
-        setLocation('/car-rental?search=true');
-        break;
-      default:
-        setLocation('/flights?search=true');
+    if (type === 'flights') {
+      // Create query params for flight search
+      const queryParams = new URLSearchParams({
+        originCode: data.originCode,
+        destinationCode: data.destinationCode,
+        adults: String(data.travelers.adults)
+      });
+      
+      // Add departure date if available
+      if (data.departDate) {
+        queryParams.append('departDate', format(data.departDate, 'yyyy-MM-dd'));
+      }
+      
+      // Add return date if available
+      if (data.returnDate) {
+        queryParams.append('returnDate', format(data.returnDate, 'yyyy-MM-dd'));
+      }
+      
+      // Add other optional parameters
+      if (data.travelers.children > 0) {
+        queryParams.append('children', String(data.travelers.children));
+      }
+      
+      if (data.travelers.infants > 0) {
+        queryParams.append('infants', String(data.travelers.infants));
+      }
+      
+      // Map cabinClass to Amadeus API format
+      const cabinClassMap: Record<string, string> = {
+        'Economy': 'ECONOMY',
+        'PremiumEconomy': 'PREMIUM_ECONOMY',
+        'Business': 'BUSINESS',
+        'First': 'FIRST'
+      };
+      
+      queryParams.append('cabinClass', cabinClassMap[data.cabinClass]);
+      
+      if (data.directFlights) {
+        queryParams.append('nonStop', 'true');
+      }
+      
+      // Redirect to flight results page
+      setLocation(`/flights/results?${queryParams.toString()}`);
+    } else if (type === 'hotels') {
+      setLocation('/hotels?search=true');
+    } else if (type === 'carRental') {
+      setLocation('/car-rental?search=true');
     }
   };
 
@@ -137,12 +181,16 @@ const SearchForm: React.FC<SearchFormProps> = ({ type = 'flights', className }) 
                     <FormLabel className="text-xs text-gray-500 font-medium">From</FormLabel>
                     <FormControl>
                       <div className="relative">
-                        <Input
-                          {...field}
-                          className="w-full text-gray-800 text-base border-0 focus-visible:ring-0 p-0 h-auto"
+                        <AirportInput
+                          label=""
+                          value={field.value}
+                          onChange={(display, code) => {
+                            form.setValue('origin', display);
+                            form.setValue('originCode', code);
+                          }}
                           placeholder="Country, city or airport"
+                          className="w-full text-gray-800 text-base border-0 focus-visible:ring-0 p-0 h-auto"
                         />
-                        <Plane className="absolute right-2 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
                       </div>
                     </FormControl>
                   </FormItem>
@@ -160,12 +208,16 @@ const SearchForm: React.FC<SearchFormProps> = ({ type = 'flights', className }) 
                     <FormLabel className="text-xs text-gray-500 font-medium">To</FormLabel>
                     <FormControl>
                       <div className="relative">
-                        <Input
-                          {...field}
-                          className="w-full text-gray-800 text-base border-0 focus-visible:ring-0 p-0 h-auto"
+                        <AirportInput
+                          label=""
+                          value={field.value}
+                          onChange={(display, code) => {
+                            form.setValue('destination', display);
+                            form.setValue('destinationCode', code);
+                          }}
                           placeholder="Country, city or airport"
+                          className="w-full text-gray-800 text-base border-0 focus-visible:ring-0 p-0 h-auto"
                         />
-                        <Plane className="absolute right-2 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4 rotate-90" />
                       </div>
                     </FormControl>
                   </FormItem>

@@ -1,6 +1,8 @@
 export interface SearchFormData {
   origin: string;
+  originCode: string;
   destination: string;
+  destinationCode: string;
   departDate: Date | undefined;
   returnDate: Date | undefined;
   travelers: {
