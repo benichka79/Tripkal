@@ -1,0 +1,410 @@
+import React, { useState } from 'react';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { z } from 'zod';
+import { Button } from '@/components/ui/button';
+import { Form, FormControl, FormField, FormItem, FormLabel } from '@/components/ui/form';
+import { Input } from '@/components/ui/input';
+import { Checkbox } from '@/components/ui/checkbox';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { Calendar } from '@/components/ui/calendar';
+import { cn } from '@/lib/utils';
+import { useLocation } from 'wouter';
+import { SearchFormData, SearchType } from '@/lib/types';
+import { format } from 'date-fns';
+import {
+  Plane,
+  Hotel,
+  Car,
+  ArrowRight,
+  Calendar as CalendarIcon,
+  Users
+} from 'lucide-react';
+import DatePicker from './DatePicker';
+
+interface SearchFormProps {
+  type?: SearchType;
+  className?: string;
+}
+
+const formSchema = z.object({
+  origin: z.string().min(2, {
+    message: "Origin must be at least 2 characters.",
+  }),
+  destination: z.string().min(2, {
+    message: "Destination must be at least 2 characters.",
+  }),
+  departDate: z.date().optional(),
+  returnDate: z.date().optional(),
+  travelers: z.object({
+    adults: z.number().min(1).default(1),
+    children: z.number().min(0).default(0),
+    infants: z.number().min(0).default(0),
+  }),
+  cabinClass: z.enum(['Economy', 'PremiumEconomy', 'Business', 'First']).default('Economy'),
+  nearbyAirports: z.boolean().default(false),
+  directFlights: z.boolean().default(false),
+});
+
+const SearchForm: React.FC<SearchFormProps> = ({ type = 'flights', className }) => {
+  const [, setLocation] = useLocation();
+  const [isMultiCity, setIsMultiCity] = useState(false);
+
+  const form = useForm<SearchFormData>({
+    resolver: zodResolver(formSchema),
+    defaultValues: {
+      origin: "Israel (IL)",
+      destination: "",
+      departDate: undefined,
+      returnDate: undefined,
+      travelers: {
+        adults: 1,
+        children: 0,
+        infants: 0,
+      },
+      cabinClass: 'Economy',
+      nearbyAirports: false,
+      directFlights: false,
+    },
+  });
+
+  const handleSubmit = (data: SearchFormData) => {
+    console.log('Search form data:', data);
+    
+    switch (type) {
+      case 'flights':
+        setLocation('/flights?search=true');
+        break;
+      case 'hotels':
+        setLocation('/hotels?search=true');
+        break;
+      case 'carRental':
+        setLocation('/car-rental?search=true');
+        break;
+      default:
+        setLocation('/flights?search=true');
+    }
+  };
+
+  const getTravelerSummary = () => {
+    const { adults, children, infants } = form.getValues().travelers;
+    const total = adults + children + infants;
+    const travelers = `${total} ${total === 1 ? 'traveler' : 'travelers'}`;
+    return `${travelers}, ${form.getValues().cabinClass}`;
+  };
+
+  const getIcon = () => {
+    switch (type) {
+      case 'flights':
+        return <Plane className="h-4 w-4 text-gray-400" />;
+      case 'hotels':
+        return <Hotel className="h-4 w-4 text-gray-400" />;
+      case 'carRental':
+        return <Car className="h-4 w-4 text-gray-400" />;
+      default:
+        return <Plane className="h-4 w-4 text-gray-400" />;
+    }
+  };
+
+  const toggleMultiCity = () => {
+    setIsMultiCity(!isMultiCity);
+  };
+
+  return (
+    <div className={cn("bg-white rounded-lg shadow-lg overflow-hidden", className)}>
+      {type === 'flights' && (
+        <Button
+          type="button"
+          variant="ghost"
+          className="flex items-center text-sm mb-2 ml-4 mt-4 hover:text-gray-200 text-gray-600"
+          onClick={toggleMultiCity}
+        >
+          <ArrowRight className="mr-2 h-4 w-4" />
+          {isMultiCity ? 'Switch to return flight' : 'Create a multi-city route'}
+        </Button>
+      )}
+
+      <Form {...form}>
+        <form onSubmit={form.handleSubmit(handleSubmit)} className="sm:flex flex-col">
+          <div className="md:flex">
+            {/* Origin */}
+            <div className="p-3 border-b md:border-b-0 md:border-r border-gray-200 md:flex-1">
+              <FormField
+                control={form.control}
+                name="origin"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel className="text-xs text-gray-500 font-medium">From</FormLabel>
+                    <FormControl>
+                      <div className="relative">
+                        <Input
+                          {...field}
+                          className="w-full text-gray-800 text-base border-0 focus-visible:ring-0 p-0 h-auto"
+                          placeholder="Country, city or airport"
+                        />
+                        <Plane className="absolute right-2 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
+                      </div>
+                    </FormControl>
+                  </FormItem>
+                )}
+              />
+            </div>
+            
+            {/* Destination */}
+            <div className="p-3 border-b md:border-b-0 md:border-r border-gray-200 md:flex-1">
+              <FormField
+                control={form.control}
+                name="destination"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel className="text-xs text-gray-500 font-medium">To</FormLabel>
+                    <FormControl>
+                      <div className="relative">
+                        <Input
+                          {...field}
+                          className="w-full text-gray-800 text-base border-0 focus-visible:ring-0 p-0 h-auto"
+                          placeholder="Country, city or airport"
+                        />
+                        <Plane className="absolute right-2 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4 rotate-90" />
+                      </div>
+                    </FormControl>
+                  </FormItem>
+                )}
+              />
+            </div>
+            
+            {/* Depart */}
+            <div className="p-3 border-b md:border-b-0 md:border-r border-gray-200 md:flex-1">
+              <FormField
+                control={form.control}
+                name="departDate"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel className="text-xs text-gray-500 font-medium">Depart</FormLabel>
+                    <FormControl>
+                      <DatePicker 
+                        date={field.value}
+                        setDate={field.onChange}
+                        placeholder="Add date"
+                      />
+                    </FormControl>
+                  </FormItem>
+                )}
+              />
+            </div>
+            
+            {/* Return */}
+            {!isMultiCity && (
+              <div className="p-3 border-b md:border-b-0 md:border-r border-gray-200 md:flex-1">
+                <FormField
+                  control={form.control}
+                  name="returnDate"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel className="text-xs text-gray-500 font-medium">Return</FormLabel>
+                      <FormControl>
+                        <DatePicker 
+                          date={field.value}
+                          setDate={field.onChange}
+                          placeholder="Add date"
+                        />
+                      </FormControl>
+                    </FormItem>
+                  )}
+                />
+              </div>
+            )}
+            
+            {/* Travelers */}
+            <div className="p-3 border-b md:border-b-0 md:flex-1">
+              <FormLabel className="block text-xs text-gray-500 font-medium">Travelers and cabin class</FormLabel>
+              <Popover>
+                <PopoverTrigger asChild>
+                  <Button 
+                    variant="ghost" 
+                    className="w-full justify-between text-left font-normal p-0 h-auto"
+                  >
+                    <span className="text-gray-800 text-base">
+                      {getTravelerSummary()}
+                    </span>
+                    <Users className="h-4 w-4 text-gray-400" />
+                  </Button>
+                </PopoverTrigger>
+                <PopoverContent className="w-72">
+                  <div className="space-y-4">
+                    <div>
+                      <h3 className="font-medium mb-2">Passengers</h3>
+                      <div className="space-y-2">
+                        <div className="flex items-center justify-between">
+                          <span>Adults</span>
+                          <div className="flex items-center space-x-2">
+                            <Button
+                              type="button"
+                              variant="outline"
+                              size="sm"
+                              className="h-8 w-8 p-0"
+                              onClick={() => {
+                                const current = form.getValues().travelers.adults;
+                                if (current > 1) {
+                                  form.setValue('travelers.adults', current - 1);
+                                }
+                              }}
+                            >
+                              -
+                            </Button>
+                            <span>{form.getValues().travelers.adults}</span>
+                            <Button
+                              type="button"
+                              variant="outline"
+                              size="sm"
+                              className="h-8 w-8 p-0"
+                              onClick={() => {
+                                const current = form.getValues().travelers.adults;
+                                form.setValue('travelers.adults', current + 1);
+                              }}
+                            >
+                              +
+                            </Button>
+                          </div>
+                        </div>
+                        <div className="flex items-center justify-between">
+                          <span>Children</span>
+                          <div className="flex items-center space-x-2">
+                            <Button
+                              type="button"
+                              variant="outline"
+                              size="sm"
+                              className="h-8 w-8 p-0"
+                              onClick={() => {
+                                const current = form.getValues().travelers.children;
+                                if (current > 0) {
+                                  form.setValue('travelers.children', current - 1);
+                                }
+                              }}
+                            >
+                              -
+                            </Button>
+                            <span>{form.getValues().travelers.children}</span>
+                            <Button
+                              type="button"
+                              variant="outline"
+                              size="sm"
+                              className="h-8 w-8 p-0"
+                              onClick={() => {
+                                const current = form.getValues().travelers.children;
+                                form.setValue('travelers.children', current + 1);
+                              }}
+                            >
+                              +
+                            </Button>
+                          </div>
+                        </div>
+                        <div className="flex items-center justify-between">
+                          <span>Infants</span>
+                          <div className="flex items-center space-x-2">
+                            <Button
+                              type="button"
+                              variant="outline"
+                              size="sm"
+                              className="h-8 w-8 p-0"
+                              onClick={() => {
+                                const current = form.getValues().travelers.infants;
+                                if (current > 0) {
+                                  form.setValue('travelers.infants', current - 1);
+                                }
+                              }}
+                            >
+                              -
+                            </Button>
+                            <span>{form.getValues().travelers.infants}</span>
+                            <Button
+                              type="button"
+                              variant="outline"
+                              size="sm"
+                              className="h-8 w-8 p-0"
+                              onClick={() => {
+                                const current = form.getValues().travelers.infants;
+                                form.setValue('travelers.infants', current + 1);
+                              }}
+                            >
+                              +
+                            </Button>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                    <div>
+                      <h3 className="font-medium mb-2">Cabin class</h3>
+                      <div className="space-y-2">
+                        {(['Economy', 'PremiumEconomy', 'Business', 'First'] as const).map((cabinClass) => (
+                          <label key={cabinClass} className="flex items-center space-x-2">
+                            <input
+                              type="radio"
+                              checked={form.getValues().cabinClass === cabinClass}
+                              onChange={() => form.setValue('cabinClass', cabinClass)}
+                              className="rounded-full"
+                            />
+                            <span>{cabinClass}</span>
+                          </label>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                </PopoverContent>
+              </Popover>
+            </div>
+          </div>
+          
+          {/* Search Options */}
+          <div className="bg-gray-50 px-4 py-3 flex flex-col md:flex-row md:items-center md:justify-between">
+            <div className="flex flex-col sm:flex-row sm:space-x-6 mb-3 md:mb-0">
+              <FormField
+                control={form.control}
+                name="nearbyAirports"
+                render={({ field }) => (
+                  <FormItem className="flex flex-row items-center space-x-2 space-y-0">
+                    <FormControl>
+                      <Checkbox
+                        checked={field.value}
+                        onCheckedChange={field.onChange}
+                      />
+                    </FormControl>
+                    <label className="text-sm text-gray-700">
+                      Add nearby airports
+                    </label>
+                  </FormItem>
+                )}
+              />
+              
+              <FormField
+                control={form.control}
+                name="directFlights"
+                render={({ field }) => (
+                  <FormItem className="flex flex-row items-center space-x-2 space-y-0 mt-2 sm:mt-0">
+                    <FormControl>
+                      <Checkbox
+                        checked={field.value}
+                        onCheckedChange={field.onChange}
+                      />
+                    </FormControl>
+                    <label className="text-sm text-gray-700">
+                      Direct flights
+                    </label>
+                  </FormItem>
+                )}
+              />
+            </div>
+            <Button 
+              type="submit" 
+              className="bg-[#0770E3] hover:bg-blue-700 text-white"
+            >
+              Search
+            </Button>
+          </div>
+        </form>
+      </Form>
+    </div>
+  );
+};
+
+export default SearchForm;

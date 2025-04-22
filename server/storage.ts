@@ -1,0 +1,251 @@
+import { 
+  users, type User, type InsertUser,
+  destinations, type Destination, type InsertDestination,
+  flights, type Flight, type InsertFlight,
+  hotels, type Hotel, type InsertHotel,
+  carRentals, type CarRental, type InsertCarRental 
+} from "@shared/schema";
+
+export interface IStorage {
+  // User methods
+  getUser(id: number): Promise<User | undefined>;
+  getUserByUsername(username: string): Promise<User | undefined>;
+  createUser(user: InsertUser): Promise<User>;
+  
+  // Destination methods
+  getDestinations(): Promise<Destination[]>;
+  getDestination(id: number): Promise<Destination | undefined>;
+  getDestinationByAirportCode(code: string): Promise<Destination | undefined>;
+  searchDestinations(query: string): Promise<Destination[]>;
+  createDestination(destination: InsertDestination): Promise<Destination>;
+  
+  // Flight methods
+  getFlights(): Promise<Flight[]>;
+  getFlight(id: number): Promise<Flight | undefined>;
+  searchFlights(originId: number, destinationId: number, departureDate: Date, returnDate?: Date): Promise<Flight[]>;
+  createFlight(flight: InsertFlight): Promise<Flight>;
+  
+  // Hotel methods
+  getHotels(): Promise<Hotel[]>;
+  getHotel(id: number): Promise<Hotel | undefined>;
+  searchHotels(destinationId: number): Promise<Hotel[]>;
+  createHotel(hotel: InsertHotel): Promise<Hotel>;
+  
+  // Car Rental methods
+  getCarRentals(): Promise<CarRental[]>;
+  getCarRental(id: number): Promise<CarRental | undefined>;
+  searchCarRentals(destinationId: number): Promise<CarRental[]>;
+  createCarRental(carRental: InsertCarRental): Promise<CarRental>;
+}
+
+export class MemStorage implements IStorage {
+  private users: Map<number, User>;
+  private destinations: Map<number, Destination>;
+  private flights: Map<number, Flight>;
+  private hotels: Map<number, Hotel>;
+  private carRentals: Map<number, CarRental>;
+  
+  private userCurrentId: number;
+  private destinationCurrentId: number;
+  private flightCurrentId: number;
+  private hotelCurrentId: number;
+  private carRentalCurrentId: number;
+
+  constructor() {
+    this.users = new Map();
+    this.destinations = new Map();
+    this.flights = new Map();
+    this.hotels = new Map();
+    this.carRentals = new Map();
+    
+    this.userCurrentId = 1;
+    this.destinationCurrentId = 1;
+    this.flightCurrentId = 1;
+    this.hotelCurrentId = 1;
+    this.carRentalCurrentId = 1;
+    
+    // Initialize with some demo data
+    this.initializeData();
+  }
+
+  private initializeData() {
+    // Add some initial destinations
+    const destinations = [
+      {
+        name: "Tel Aviv",
+        country: "Israel",
+        countryCode: "IL",
+        airportCode: "TLV",
+        imageUrl: "https://images.unsplash.com/photo-1544971587-b842c27f8e1b?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&h=675&q=80"
+      },
+      {
+        name: "New York",
+        country: "United States",
+        countryCode: "US",
+        airportCode: "JFK",
+        imageUrl: "https://images.unsplash.com/photo-1496442226666-8d4d0e62e6e9?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&h=675&q=80"
+      },
+      {
+        name: "London",
+        country: "United Kingdom",
+        countryCode: "GB",
+        airportCode: "LHR",
+        imageUrl: "https://images.unsplash.com/photo-1513635269975-59663e0ac1ad?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&h=675&q=80"
+      },
+      {
+        name: "Paris",
+        country: "France",
+        countryCode: "FR",
+        airportCode: "CDG",
+        imageUrl: "https://images.unsplash.com/photo-1499856871958-5b9627545d1a?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&h=675&q=80"
+      },
+      {
+        name: "Bangkok",
+        country: "Thailand",
+        countryCode: "TH",
+        airportCode: "BKK",
+        imageUrl: "https://images.unsplash.com/photo-1508009603885-50cf7c8dd861?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&h=675&q=80"
+      },
+      {
+        name: "Tokyo",
+        country: "Japan",
+        countryCode: "JP",
+        airportCode: "HND",
+        imageUrl: "https://images.unsplash.com/photo-1536098561742-ca998e48cbcc?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&h=675&q=80"
+      }
+    ];
+    
+    destinations.forEach(dest => this.createDestination(dest));
+  }
+
+  // User methods
+  async getUser(id: number): Promise<User | undefined> {
+    return this.users.get(id);
+  }
+
+  async getUserByUsername(username: string): Promise<User | undefined> {
+    return Array.from(this.users.values()).find(
+      (user) => user.username === username,
+    );
+  }
+
+  async createUser(insertUser: InsertUser): Promise<User> {
+    const id = this.userCurrentId++;
+    const user: User = { ...insertUser, id };
+    this.users.set(id, user);
+    return user;
+  }
+  
+  // Destination methods
+  async getDestinations(): Promise<Destination[]> {
+    return Array.from(this.destinations.values());
+  }
+  
+  async getDestination(id: number): Promise<Destination | undefined> {
+    return this.destinations.get(id);
+  }
+  
+  async getDestinationByAirportCode(code: string): Promise<Destination | undefined> {
+    return Array.from(this.destinations.values()).find(
+      (destination) => destination.airportCode === code,
+    );
+  }
+  
+  async searchDestinations(query: string): Promise<Destination[]> {
+    const lowerQuery = query.toLowerCase();
+    return Array.from(this.destinations.values()).filter(
+      (destination) => 
+        destination.name.toLowerCase().includes(lowerQuery) ||
+        destination.country.toLowerCase().includes(lowerQuery) ||
+        destination.airportCode.toLowerCase().includes(lowerQuery)
+    );
+  }
+  
+  async createDestination(insertDestination: InsertDestination): Promise<Destination> {
+    const id = this.destinationCurrentId++;
+    const destination: Destination = { ...insertDestination, id };
+    this.destinations.set(id, destination);
+    return destination;
+  }
+  
+  // Flight methods
+  async getFlights(): Promise<Flight[]> {
+    return Array.from(this.flights.values());
+  }
+  
+  async getFlight(id: number): Promise<Flight | undefined> {
+    return this.flights.get(id);
+  }
+  
+  async searchFlights(
+    originId: number, 
+    destinationId: number, 
+    departureDate: Date, 
+    returnDate?: Date
+  ): Promise<Flight[]> {
+    const departureDateString = departureDate.toISOString().split('T')[0];
+    
+    return Array.from(this.flights.values()).filter(
+      (flight) => 
+        flight.originId === originId &&
+        flight.destinationId === destinationId &&
+        flight.departureDate.toISOString().split('T')[0] === departureDateString &&
+        (returnDate ? 
+          flight.returnDate?.toISOString().split('T')[0] === returnDate.toISOString().split('T')[0] : 
+          true)
+    );
+  }
+  
+  async createFlight(insertFlight: InsertFlight): Promise<Flight> {
+    const id = this.flightCurrentId++;
+    const flight: Flight = { ...insertFlight, id };
+    this.flights.set(id, flight);
+    return flight;
+  }
+  
+  // Hotel methods
+  async getHotels(): Promise<Hotel[]> {
+    return Array.from(this.hotels.values());
+  }
+  
+  async getHotel(id: number): Promise<Hotel | undefined> {
+    return this.hotels.get(id);
+  }
+  
+  async searchHotels(destinationId: number): Promise<Hotel[]> {
+    return Array.from(this.hotels.values()).filter(
+      (hotel) => hotel.destinationId === destinationId
+    );
+  }
+  
+  async createHotel(insertHotel: InsertHotel): Promise<Hotel> {
+    const id = this.hotelCurrentId++;
+    const hotel: Hotel = { ...insertHotel, id };
+    this.hotels.set(id, hotel);
+    return hotel;
+  }
+  
+  // Car Rental methods
+  async getCarRentals(): Promise<CarRental[]> {
+    return Array.from(this.carRentals.values());
+  }
+  
+  async getCarRental(id: number): Promise<CarRental | undefined> {
+    return this.carRentals.get(id);
+  }
+  
+  async searchCarRentals(destinationId: number): Promise<CarRental[]> {
+    return Array.from(this.carRentals.values()).filter(
+      (carRental) => carRental.destinationId === destinationId
+    );
+  }
+  
+  async createCarRental(insertCarRental: InsertCarRental): Promise<CarRental> {
+    const id = this.carRentalCurrentId++;
+    const carRental: CarRental = { ...insertCarRental, id };
+    this.carRentals.set(id, carRental);
+    return carRental;
+  }
+}
+
+export const storage = new MemStorage();
