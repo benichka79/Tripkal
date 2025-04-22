@@ -22,7 +22,7 @@ const AirportInput: React.FC<AirportInputProps> = ({
   const [searchKeyword, setSearchKeyword] = useState<string | null>(null);
   const dropdownRef = useRef<HTMLDivElement>(null);
 
-  const { data: airportResults, isLoading } = useSearchAirports(searchKeyword);
+  const { data: airportResults, isLoading, error } = useSearchAirports(searchKeyword);
 
   // Set input value on initial load if there's a value
   useEffect(() => {

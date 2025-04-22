@@ -92,6 +92,7 @@ export function setupAuth(app: Express) {
         username,
         email,
         password: hashedPassword,
+        isAdmin: false, // Default to non-admin
       });
 
       // Log the user in after registration
