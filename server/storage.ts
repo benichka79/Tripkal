@@ -322,21 +322,22 @@ export class DatabaseStorage implements IStorage {
     // Create a SQL condition for matching the departure date (just the date part, not time)
     const departureDateStr = departureDate.toISOString().split('T')[0];
     
-    let query = db.select().from(flights).where(
-      and(
-        eq(flights.originId, originId),
-        eq(flights.destinationId, destinationId),
-        sql`DATE(${flights.departureDate}) = ${departureDateStr}`
-      )
+    let conditions = and(
+      eq(flights.originId, originId),
+      eq(flights.destinationId, destinationId),
+      sql`DATE(${flights.departureDate}) = ${departureDateStr}`
     );
     
     // Add return date condition if provided
     if (returnDate) {
       const returnDateStr = returnDate.toISOString().split('T')[0];
-      query = query.where(sql`DATE(${flights.returnDate}) = ${returnDateStr}`);
+      conditions = and(
+        conditions,
+        sql`DATE(${flights.returnDate}) = ${returnDateStr}`
+      );
     }
     
-    return await query;
+    return await db.select().from(flights).where(conditions);
   }
   
   async createFlight(insertFlight: InsertFlight): Promise<Flight> {
