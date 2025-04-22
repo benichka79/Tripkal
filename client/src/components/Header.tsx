@@ -84,24 +84,14 @@ const Header: React.FC<HeaderProps> = ({ className }) => {
               Flights
             </Button>
           </Link>
-          <Link href="/hotels">
+          <Link href="/explore-everywhere">
             <Button 
-              variant={isActive("/hotels") ? "default" : "ghost"} 
-              className={isActive("/hotels") ? "bg-[#0770E3] text-white" : "bg-transparent hover:bg-white/10 text-white"}
+              variant={isActive("/explore-everywhere") ? "default" : "ghost"} 
+              className={isActive("/explore-everywhere") ? "bg-[#0770E3] text-white" : "bg-transparent hover:bg-white/10 text-white"}
               size="sm"
             >
-              <Hotel className="mr-2 h-4 w-4" />
-              Hotels
-            </Button>
-          </Link>
-          <Link href="/car-rental">
-            <Button 
-              variant={isActive("/car-rental") ? "default" : "ghost"} 
-              className={isActive("/car-rental") ? "bg-[#0770E3] text-white" : "bg-transparent hover:bg-white/10 text-white"}
-              size="sm"
-            >
-              <Car className="mr-2 h-4 w-4" />
-              Car rental
+              <Globe className="mr-2 h-4 w-4" />
+              Explore Everywhere
             </Button>
           </Link>
         </div>
@@ -119,22 +109,13 @@ const Header: React.FC<HeaderProps> = ({ className }) => {
                   Flights
                 </Button>
               </Link>
-              <Link href="/hotels">
+              <Link href="/explore-everywhere">
                 <Button 
                   variant="ghost" 
                   className="w-full justify-start bg-transparent hover:bg-white/10 text-white"
                 >
-                  <Hotel className="mr-2 h-4 w-4" />
-                  Hotels
-                </Button>
-              </Link>
-              <Link href="/car-rental">
-                <Button 
-                  variant="ghost" 
-                  className="w-full justify-start bg-transparent hover:bg-white/10 text-white"
-                >
-                  <Car className="mr-2 h-4 w-4" />
-                  Car rental
+                  <Globe className="mr-2 h-4 w-4" />
+                  Explore Everywhere
                 </Button>
               </Link>
               <Button 

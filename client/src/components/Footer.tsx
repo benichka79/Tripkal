@@ -29,35 +29,35 @@ const Footer: React.FC = () => {
         
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-10">
           <div>
-            <h4 className="font-medium mb-3">Popular Hotel Destinations</h4>
+            <h4 className="font-medium mb-3">Popular Flight Destinations</h4>
             <ul className="space-y-2">
-              {popularHotels.map((hotel, index) => (
-                <li key={index}>
-                  <a href={hotel.url} className="text-sm text-blue-600 hover:underline">{hotel.name}</a>
-                </li>
-              ))}
+              <li><a href="#" className="text-sm text-blue-600 hover:underline">Flights to New York</a></li>
+              <li><a href="#" className="text-sm text-blue-600 hover:underline">Flights to London</a></li>
+              <li><a href="#" className="text-sm text-blue-600 hover:underline">Flights to Tokyo</a></li>
+              <li><a href="#" className="text-sm text-blue-600 hover:underline">Flights to Paris</a></li>
+              <li><a href="#" className="text-sm text-blue-600 hover:underline">Flights to Bangkok</a></li>
             </ul>
           </div>
           
           <div>
-            <h4 className="font-medium mb-3">Popular Car Rental Locations</h4>
+            <h4 className="font-medium mb-3">Seasonal Flights</h4>
             <ul className="space-y-2">
-              {popularCarRentals.map((carRental, index) => (
-                <li key={index}>
-                  <a href={carRental.url} className="text-sm text-blue-600 hover:underline">{carRental.name}</a>
-                </li>
-              ))}
+              <li><a href="#" className="text-sm text-blue-600 hover:underline">Summer flight deals</a></li>
+              <li><a href="#" className="text-sm text-blue-600 hover:underline">Winter getaways</a></li>
+              <li><a href="#" className="text-sm text-blue-600 hover:underline">Holiday season flights</a></li>
+              <li><a href="#" className="text-sm text-blue-600 hover:underline">Spring break destinations</a></li>
+              <li><a href="#" className="text-sm text-blue-600 hover:underline">Fall travel specials</a></li>
             </ul>
           </div>
           
           <div>
-            <h4 className="font-medium mb-3">Airport Car Rentals</h4>
+            <h4 className="font-medium mb-3">Flight Resources</h4>
             <ul className="space-y-2">
-              {airportCarRentals.map((airportCarRental, index) => (
-                <li key={index}>
-                  <a href={airportCarRental.url} className="text-sm text-blue-600 hover:underline">{airportCarRental.name}</a>
-                </li>
-              ))}
+              <li><a href="#" className="text-sm text-blue-600 hover:underline">Flight price alerts</a></li>
+              <li><a href="#" className="text-sm text-blue-600 hover:underline">Carbon emissions calculator</a></li>
+              <li><a href="#" className="text-sm text-blue-600 hover:underline">Travel tips</a></li>
+              <li><a href="#" className="text-sm text-blue-600 hover:underline">Best time to book</a></li>
+              <li><a href="#" className="text-sm text-blue-600 hover:underline">Flight FAQs</a></li>
             </ul>
           </div>
         </div>

@@ -13,24 +13,24 @@ const InfoSection: React.FC = () => {
             <div className="mb-8">
               <h3 className="text-lg font-semibold mb-3">How does Skyscanner work?</h3>
               <p className="text-gray-600">
-                We're a flight, car rental and hotel search engine. We scan all the top airlines and travel providers across the net, 
-                so you can compare flight fares and other travel costs in one place. Once you've found the best flight, car rental 
-                or hotel, you book directly with the provider.
+                We're a comprehensive flight search engine. We scan all the top airlines and travel providers across the net, 
+                so you can compare flight fares and find the best deals in one place. Once you've found the perfect flight, 
+                you book directly with the provider.
               </p>
             </div>
             
             <div>
               <h3 className="text-lg font-semibold mb-3">How can I find the cheapest flight using Skyscanner?</h3>
               <p className="text-gray-600 mb-4">
-                Finding flights is easy here – over 100 million savvy travelers come to us each month to find cheap flight tickets, 
-                hotels and car rentals. Here are a few simple tips on how to get the most out of your flight search.
+                Finding flights is easy here – over 100 million savvy travelers come to us each month to find the best flight deals. 
+                Here are a few simple tips on how to get the most out of your flight search.
               </p>
               
               <div className="mb-4">
                 <p className="font-medium text-gray-800 mb-1">Save money and time.</p>
                 <p className="text-gray-600">
-                  Whether it's the fastest flight or the smartest stay, you can pick your preferred flight 
-                  provider or hotel based on real traveler ratings, and book instantly.
+                  Whether it's the fastest flight or the most convenient schedule, you can pick your preferred flight 
+                  provider based on real traveler ratings, price, and travel time, then book instantly.
                 </p>
               </div>
               
