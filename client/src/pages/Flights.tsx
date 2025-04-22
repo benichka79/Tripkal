@@ -1,185 +1,150 @@
-import React, { useState } from 'react';
-import { useQuery } from '@tanstack/react-query';
-import { useLocation } from 'wouter';
+import React from 'react';
 import Header from '@/components/Header';
-import SearchForm from '@/components/SearchForm';
 import Footer from '@/components/Footer';
-import { Card, CardContent } from '@/components/ui/card';
-import { 
-  Plane,
-  Clock,
-  ArrowRight,
-  Luggage
-} from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { Skeleton } from '@/components/ui/skeleton';
+import FlightSearchForm from '@/components/FlightSearchForm';
+import { ArrowRight } from 'lucide-react';
 
 const Flights: React.FC = () => {
-  const [searchParams] = useLocation();
-  const isSearching = searchParams.includes('search=true');
-  
-  const { data: destinations, isLoading: isDestinationsLoading } = useQuery({
-    queryKey: ['/api/destinations'],
-  });
-
-  // The flight data would normally be fetched from the API
-  // This is just a placeholder for the UI
-  const flights = [
-    {
-      id: 1,
-      airline: 'El Al',
-      origin: 'Tel Aviv (TLV)',
-      destination: 'New York (JFK)',
-      departureTime: '08:15',
-      arrivalTime: '13:45',
-      duration: '11h 30m',
-      price: 699,
-      direct: true,
-    },
-    {
-      id: 2,
-      airline: 'Turkish Airlines',
-      origin: 'Tel Aviv (TLV)',
-      destination: 'New York (JFK)',
-      departureTime: '10:30',
-      arrivalTime: '17:15',
-      duration: '12h 45m',
-      price: 645,
-      direct: false,
-    },
-    {
-      id: 3,
-      airline: 'United Airlines',
-      origin: 'Tel Aviv (TLV)',
-      destination: 'New York (JFK)',
-      departureTime: '14:20',
-      arrivalTime: '20:05',
-      duration: '11h 45m',
-      price: 720,
-      direct: true,
-    }
-  ];
-
-  const isLoading = false; // This would normally be set based on API call status
-
   return (
-    <div>
+    <div className="min-h-screen flex flex-col">
       <Header />
       
-      {/* Search Section */}
-      <section className="bg-[#002A3A] text-white pt-4 pb-8">
-        <div className="container mx-auto px-4">
-          <h1 className="text-2xl md:text-3xl font-bold mb-6">Search for flights</h1>
-          
-          {/* Search Form */}
-          <SearchForm type="flights" />
-        </div>
-      </section>
-      
-      {/* Results Section */}
-      <section className="py-8">
-        <div className="container mx-auto px-4">
-          {isSearching && (
-            <>
-              <h2 className="text-xl font-bold mb-4">Flight results</h2>
-              
-              {isLoading ? (
-                // Loading state
-                <div className="space-y-4">
-                  {[...Array(3)].map((_, i) => (
-                    <Card key={i} className="w-full">
-                      <CardContent className="p-6">
-                        <div className="flex flex-col md:flex-row justify-between">
-                          <div className="space-y-4 md:w-2/3">
-                            <Skeleton className="h-8 w-32" />
-                            <div className="flex space-x-4">
-                              <Skeleton className="h-6 w-20" />
-                              <Skeleton className="h-6 w-20" />
-                            </div>
-                            <Skeleton className="h-6 w-40" />
-                          </div>
-                          <div className="mt-4 md:mt-0 flex flex-col items-start md:items-end space-y-2">
-                            <Skeleton className="h-8 w-24" />
-                            <Skeleton className="h-10 w-32" />
-                          </div>
-                        </div>
-                      </CardContent>
-                    </Card>
-                  ))}
-                </div>
-              ) : (
-                // Results
-                <div className="space-y-4">
-                  {flights.map((flight) => (
-                    <Card key={flight.id} className="w-full hover:shadow-md transition-shadow">
-                      <CardContent className="p-6">
-                        <div className="flex flex-col md:flex-row justify-between">
-                          <div className="space-y-4 md:w-2/3">
-                            <div className="flex items-center space-x-2">
-                              <Plane className="text-[#0770E3]" />
-                              <h3 className="font-medium">{flight.airline}</h3>
-                              {flight.direct ? (
-                                <span className="text-xs bg-green-100 text-green-800 px-2 py-1 rounded-full">Direct</span>
-                              ) : (
-                                <span className="text-xs bg-gray-100 text-gray-800 px-2 py-1 rounded-full">1 Stop</span>
-                              )}
-                            </div>
-                            
-                            <div className="flex items-center space-x-3">
-                              <div>
-                                <p className="font-semibold">{flight.departureTime}</p>
-                                <p className="text-sm text-gray-500">{flight.origin}</p>
-                              </div>
-                              <div className="flex flex-col items-center">
-                                <div className="w-20 h-px bg-gray-300 my-1"></div>
-                                <span className="text-xs text-gray-500">{flight.duration}</span>
-                              </div>
-                              <div>
-                                <p className="font-semibold">{flight.arrivalTime}</p>
-                                <p className="text-sm text-gray-500">{flight.destination}</p>
-                              </div>
-                            </div>
-                            
-                            <div className="flex items-center space-x-2 text-sm text-gray-500">
-                              <Clock className="h-4 w-4" />
-                              <span>{flight.duration}</span>
-                              <Luggage className="h-4 w-4 ml-2" />
-                              <span>Carry-on included</span>
-                            </div>
-                          </div>
-                          
-                          <div className="mt-4 md:mt-0 flex flex-col items-start md:items-end space-y-2">
-                            <p className="text-2xl font-bold text-[#0770E3]">${flight.price}</p>
-                            <Button className="bg-[#0770E3] hover:bg-blue-700">
-                              Select <ArrowRight className="ml-2 h-4 w-4" />
-                            </Button>
-                          </div>
-                        </div>
-                      </CardContent>
-                    </Card>
-                  ))}
-                </div>
-              )}
-            </>
-          )}
-          
-          {!isSearching && (
-            <div className="text-center py-12">
-              <h2 className="text-2xl font-bold mb-4">Find your next flight</h2>
-              <p className="text-gray-600 mb-8">Search for flights using the form above</p>
-              <img 
-                src="https://images.unsplash.com/photo-1436491865332-7a61a109cc05?ixlib=rb-1.2.1&auto=format&fit=crop&w=1200&h=400&q=80" 
-                alt="Airplane wing view" 
-                className="rounded-lg mx-auto max-w-2xl w-full"
-              />
+      <main className="flex-grow">
+        {/* Hero Section */}
+        <section className="bg-[#002A3A] text-white pt-16 pb-20 px-4">
+          <div className="container mx-auto">
+            <div className="max-w-3xl mx-auto text-center mb-8">
+              <h1 className="text-3xl md:text-4xl font-bold mb-4">
+                Search for flights to anywhere in the world
+              </h1>
+              <p className="text-lg opacity-90">
+                Compare prices on millions of flights to find the best deals
+              </p>
             </div>
-          )}
-        </div>
-      </section>
+            
+            <div className="max-w-4xl mx-auto">
+              <FlightSearchForm />
+            </div>
+          </div>
+        </section>
+        
+        {/* Popular Destinations */}
+        <section className="py-16 px-4">
+          <div className="container mx-auto">
+            <h2 className="text-2xl font-bold mb-8 text-center">Popular destinations</h2>
+            
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {POPULAR_DESTINATIONS.map((destination, index) => (
+                <div 
+                  key={index}
+                  className="relative rounded-lg overflow-hidden group h-64 shadow-md"
+                >
+                  <div 
+                    className="absolute inset-0 bg-cover bg-center transition-transform duration-500 group-hover:scale-110"
+                    style={{ backgroundImage: `url(${destination.imageUrl})` }}
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent" />
+                  <div className="absolute bottom-0 left-0 p-6 text-white">
+                    <h3 className="text-xl font-semibold mb-1">{destination.city}</h3>
+                    <div className="flex items-center text-sm">
+                      <span>{destination.from}</span>
+                      <ArrowRight className="h-3 w-3 mx-1" />
+                      <span>{destination.to}</span>
+                    </div>
+                    <div className="mt-2">
+                      <span className="text-sm opacity-90">From</span>
+                      <span className="text-lg font-bold ml-1">{destination.price}</span>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+        
+        {/* Travel Tips */}
+        <section className="py-16 px-4 bg-blue-50">
+          <div className="container mx-auto">
+            <h2 className="text-2xl font-bold mb-8 text-center">Travel smarter with Tripkal</h2>
+            
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+              <div className="bg-white p-6 rounded-lg shadow-sm">
+                <h3 className="text-lg font-semibold mb-3">Be flexible with dates</h3>
+                <p className="text-gray-600">
+                  Prices can vary significantly depending on the day of the week and season. 
+                  Use our flexible dates option to find the best deals.
+                </p>
+              </div>
+              
+              <div className="bg-white p-6 rounded-lg shadow-sm">
+                <h3 className="text-lg font-semibold mb-3">Set price alerts</h3>
+                <p className="text-gray-600">
+                  Create alerts for your favorite routes and get notified when prices drop, 
+                  ensuring you never miss a great deal.
+                </p>
+              </div>
+              
+              <div className="bg-white p-6 rounded-lg shadow-sm">
+                <h3 className="text-lg font-semibold mb-3">Compare carbon emissions</h3>
+                <p className="text-gray-600">
+                  Make environmentally conscious travel choices by comparing the carbon 
+                  footprint of different flight options.
+                </p>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
       
       <Footer />
     </div>
   );
 };
+
+// Sample data for popular destinations
+const POPULAR_DESTINATIONS = [
+  {
+    city: 'New York',
+    from: 'LHR',
+    to: 'JFK',
+    price: '$420',
+    imageUrl: 'https://images.unsplash.com/photo-1496588152823-86ff7695e68f?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=1170&q=80'
+  },
+  {
+    city: 'London',
+    from: 'JFK',
+    to: 'LHR',
+    price: '$390',
+    imageUrl: 'https://images.unsplash.com/photo-1513635269975-59663e0ac1ad?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=1170&q=80'
+  },
+  {
+    city: 'Tokyo',
+    from: 'LAX',
+    to: 'HND',
+    price: '$870',
+    imageUrl: 'https://images.unsplash.com/photo-1542051841857-5f90071e7989?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=1170&q=80'
+  },
+  {
+    city: 'Paris',
+    from: 'JFK',
+    to: 'CDG',
+    price: '$430',
+    imageUrl: 'https://images.unsplash.com/photo-1502602898657-3e91760cbb34?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=1173&q=80'
+  },
+  {
+    city: 'Barcelona',
+    from: 'LHR',
+    to: 'BCN',
+    price: '$110',
+    imageUrl: 'https://images.unsplash.com/photo-1583422409516-2895a77efded?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=1170&q=80'
+  },
+  {
+    city: 'Dubai',
+    from: 'LHR',
+    to: 'DXB',
+    price: '$340',
+    imageUrl: 'https://images.unsplash.com/photo-1546412414-e1885259563a?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=1074&q=80'
+  }
+];
 
 export default Flights;

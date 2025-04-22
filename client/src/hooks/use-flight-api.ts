@@ -1,0 +1,166 @@
+import { useMutation, useQuery } from '@tanstack/react-query';
+import { apiRequest } from '@/lib/queryClient';
+
+export interface SearchParams {
+  originLocationCode: string;
+  destinationLocationCode: string;
+  departureDate: string;
+  returnDate?: string;
+  adults?: number;
+  children?: number;
+  infants?: number;
+  travelClass?: 'ECONOMY' | 'PREMIUM_ECONOMY' | 'BUSINESS' | 'FIRST';
+  nonStop?: boolean;
+  currencyCode?: string;
+  max?: number;
+}
+
+export interface Airport {
+  type: string;
+  subType: string;
+  name: string;
+  detailedName: string;
+  id: string;
+  iataCode: string;
+  address: {
+    cityName: string;
+    cityCode: string;
+    countryName: string;
+    countryCode: string;
+  };
+}
+
+export interface FlightOffersResponse {
+  data: FlightOffer[];
+  dictionaries: {
+    locations: { [code: string]: Location };
+    aircraft: { [code: string]: string };
+    currencies: { [code: string]: string };
+    carriers: { [code: string]: string };
+  };
+  meta: {
+    count: number;
+  };
+}
+
+export interface FlightOffer {
+  type: string;
+  id: string;
+  source: string;
+  instantTicketingRequired: boolean;
+  nonHomogeneous: boolean;
+  oneWay: boolean;
+  lastTicketingDate: string;
+  numberOfBookableSeats: number;
+  itineraries: Itinerary[];
+  price: Price;
+  pricingOptions: {
+    fareType: string[];
+    includedCheckedBagsOnly: boolean;
+  };
+  validatingAirlineCodes: string[];
+  travelerPricings: TravelerPricing[];
+}
+
+export interface Itinerary {
+  duration: string;
+  segments: Segment[];
+}
+
+export interface Segment {
+  departure: {
+    iataCode: string;
+    terminal?: string;
+    at: string;
+  };
+  arrival: {
+    iataCode: string;
+    terminal?: string;
+    at: string;
+  };
+  carrierCode: string;
+  number: string;
+  aircraft: {
+    code: string;
+  };
+  operating: {
+    carrierCode: string;
+  };
+  duration: string;
+  id: string;
+  numberOfStops: number;
+  blacklistedInEU: boolean;
+}
+
+export interface Price {
+  currency: string;
+  total: string;
+  base: string;
+  fees: {
+    amount: string;
+    type: string;
+  }[];
+  grandTotal: string;
+}
+
+export interface TravelerPricing {
+  travelerId: string;
+  fareOption: string;
+  travelerType: string;
+  price: {
+    currency: string;
+    total: string;
+    base: string;
+  };
+  fareDetailsBySegment: {
+    segmentId: string;
+    cabin: string;
+    fareBasis: string;
+    class: string;
+    includedCheckedBags: {
+      quantity: number;
+    };
+  }[];
+}
+
+export interface Location {
+  cityCode: string;
+  countryCode: string;
+}
+
+export interface AirportResponse {
+  data: Airport[];
+}
+
+export function useSearchAirports(keyword: string | null) {
+  return useQuery({
+    queryKey: ['airports', keyword],
+    queryFn: async () => {
+      if (!keyword || keyword.length < 2) {
+        return { data: [] } as AirportResponse;
+      }
+      return apiRequest<AirportResponse>(`/api/flights/amadeus/airports?keyword=${encodeURIComponent(keyword)}`);
+    },
+    enabled: !!keyword && keyword.length >= 2,
+  });
+}
+
+export function useSearchFlights(params: SearchParams | null) {
+  return useQuery({
+    queryKey: ['flights', params],
+    queryFn: async () => {
+      if (!params) return null;
+      
+      // Convert params to query string
+      const queryParams = new URLSearchParams();
+      Object.entries(params).forEach(([key, value]) => {
+        if (value !== undefined && value !== null) {
+          queryParams.append(key, value.toString());
+        }
+      });
+      
+      return apiRequest<FlightOffersResponse>(`/api/flights/amadeus/search?${queryParams.toString()}`);
+    },
+    enabled: !!params,
+  });
+}

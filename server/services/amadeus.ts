@@ -44,7 +44,7 @@ async function getToken(): Promise<string> {
     const expiresAt = Date.now() + response.data.expires_in * 1000;
     currentToken = { ...response.data, expiresAt };
     
-    return currentToken.access_token;
+    return currentToken?.access_token || '';
   } catch (error) {
     console.error('Error fetching Amadeus token:', error);
     throw new Error('Failed to authenticate with Amadeus API');

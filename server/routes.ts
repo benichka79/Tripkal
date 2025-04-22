@@ -10,6 +10,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   const httpServer = createServer(app);
 
   // API routes
+  app.use("/api/flights/amadeus", flightsRouter);
   
   // Destinations
   app.get("/api/destinations", async (req, res) => {
