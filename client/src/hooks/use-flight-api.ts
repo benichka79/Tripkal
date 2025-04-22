@@ -139,7 +139,17 @@ export function useSearchAirports(keyword: string | null) {
       if (!keyword || keyword.length < 2) {
         return { data: [] } as AirportResponse;
       }
-      return apiRequest<AirportResponse>(`/api/flights/amadeus/airports?keyword=${encodeURIComponent(keyword)}`);
+      console.log('Searching airports with keyword:', keyword);
+      const url = `/api/flights/amadeus/airports?keyword=${encodeURIComponent(keyword)}`;
+      console.log('API request URL:', url);
+      try {
+        const result = await apiRequest<AirportResponse>(url);
+        console.log('Airport search result:', result);
+        return result;
+      } catch (error) {
+        console.error('Airport search error:', error);
+        throw error;
+      }
     },
     enabled: !!keyword && keyword.length >= 2,
   });

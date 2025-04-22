@@ -7,7 +7,7 @@ const router = Router();
  * Search for flights
  * GET /api/flights/amadeus/search
  */
-router.get('/amadeus/search', async (req, res) => {
+router.get('/search', async (req, res) => {
   try {
     const {
       originLocationCode,
@@ -63,17 +63,21 @@ router.get('/amadeus/search', async (req, res) => {
  * Search for airports
  * GET /api/flights/amadeus/airports
  */
-router.get('/amadeus/airports', async (req, res) => {
+router.get('/airports', async (req, res) => {
   try {
     const { keyword } = req.query;
+    console.log('Server received airport search request with keyword:', keyword);
 
     if (!keyword || typeof keyword !== 'string' || keyword.length < 2) {
+      console.log('Invalid keyword parameter:', keyword);
       return res.status(400).json({
         error: 'Missing or invalid keyword parameter. Must be at least 2 characters.'
       });
     }
 
+    console.log('Calling Amadeus service to search for airports with keyword:', keyword);
     const airports = await amadeusService.searchAirports(keyword);
+    console.log('Amadeus returned airport results:', airports);
     res.json(airports);
   } catch (error: any) {
     console.error('Error searching airports:', error);

@@ -20,16 +20,19 @@ async function getToken(): Promise<string> {
   // Check if token exists and is not expired (with 30s buffer)
   const now = Date.now();
   if (currentToken && currentToken.expiresAt && currentToken.expiresAt > now + 30000) {
+    console.log('Using existing Amadeus token (valid until:', new Date(currentToken.expiresAt).toISOString(), ')');
     return currentToken.access_token;
   }
 
   // Otherwise, get a new token
+  console.log('Getting new Amadeus token. API Key exists:', !!AMADEUS_API_KEY, 'API Secret exists:', !!AMADEUS_API_SECRET);
   try {
     const params = new URLSearchParams();
     params.append('grant_type', 'client_credentials');
     params.append('client_id', AMADEUS_API_KEY!);
     params.append('client_secret', AMADEUS_API_SECRET!);
 
+    console.log('Making token request to Amadeus API');
     const response = await axios.post(
       `${AMADEUS_BASE_URL}/v1/security/oauth2/token`,
       params,
@@ -44,6 +47,7 @@ async function getToken(): Promise<string> {
     const expiresAt = Date.now() + response.data.expires_in * 1000;
     currentToken = { ...response.data, expiresAt };
     
+    console.log('Received new Amadeus token, valid until:', new Date(expiresAt).toISOString());
     return currentToken?.access_token || '';
   } catch (error) {
     console.error('Error fetching Amadeus token:', error);
@@ -95,15 +99,23 @@ export async function searchFlights(params: FlightSearchParams) {
  * Fetch available airports
  */
 export async function searchAirports(keyword: string) {
-  return makeRequest<AirportResponse>(
-    'GET',
-    '/v1/reference-data/locations',
-    {
-      subType: 'AIRPORT,CITY',
-      keyword,
-      'page[limit]': 10 
-    }
-  );
+  console.log('Amadeus service: searchAirports called with keyword:', keyword);
+  try {
+    const result = await makeRequest<AirportResponse>(
+      'GET',
+      '/v1/reference-data/locations',
+      {
+        subType: 'AIRPORT,CITY',
+        keyword,
+        'page[limit]': 10 
+      }
+    );
+    console.log('Amadeus service: successfully received airports result');
+    return result;
+  } catch (error) {
+    console.error('Amadeus service: error in searchAirports:', error);
+    throw error;
+  }
 }
 
 // Type definitions for the Amadeus API
