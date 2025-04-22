@@ -63,8 +63,11 @@ export default function AuthPage() {
   };
   
   // Redirect if user is already logged in
+  const [, setLocation] = useLocation();
+  
   if (user) {
-    return <Navigate to="/" />;
+    setLocation("/");
+    return null;
   }
   
   return (

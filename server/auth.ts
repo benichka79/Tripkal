@@ -5,17 +5,11 @@ import session from "express-session";
 import { scrypt, randomBytes, timingSafeEqual } from "crypto";
 import { promisify } from "util";
 import { storage } from "./storage";
-import connectPgSimple from "connect-pg-simple";
-import { pool } from "./db";
+import { User } from "@shared/schema";
 
-// Use TypeScript declaration merging to augment Express User interface
 declare global {
   namespace Express {
-    interface User {
-      id: number;
-      username: string;
-      email: string;
-    }
+    interface User extends User {}
   }
 }
 
@@ -35,21 +29,18 @@ async function comparePasswords(supplied: string, stored: string) {
 }
 
 export function setupAuth(app: Express) {
-  const PgSessionStore = connectPgSimple(session);
+  // Generate a secure random string for session secret if not provided in environment
+  const sessionSecret = process.env.SESSION_SECRET || randomBytes(32).toString("hex");
   
   const sessionSettings: session.SessionOptions = {
-    secret: process.env.SESSION_SECRET || "tripkal-secret-key",
+    secret: sessionSecret,
     resave: false,
     saveUninitialized: false,
     cookie: {
       secure: process.env.NODE_ENV === "production",
-      maxAge: 1000 * 60 * 60 * 24 * 7, // 1 week
+      maxAge: 24 * 60 * 60 * 1000, // 24 hours
     },
-    store: new PgSessionStore({
-      pool,
-      tableName: "session",
-      createTableIfMissing: true,
-    }),
+    store: storage.sessionStore,
   };
 
   app.set("trust proxy", 1);
@@ -62,10 +53,9 @@ export function setupAuth(app: Express) {
       try {
         const user = await storage.getUserByUsername(username);
         if (!user || !(await comparePasswords(password, user.password))) {
-          return done(null, false);
-        } else {
-          return done(null, user);
+          return done(null, false, { message: "Invalid username or password" });
         }
+        return done(null, user);
       } catch (err) {
         return done(err);
       }
@@ -75,57 +65,68 @@ export function setupAuth(app: Express) {
   passport.serializeUser((user, done) => {
     done(null, user.id);
   });
-
+  
   passport.deserializeUser(async (id: number, done) => {
     try {
       const user = await storage.getUser(id);
-      done(null, user);
+      done(null, user || undefined);
     } catch (err) {
-      done(err);
+      done(err, undefined);
     }
   });
 
+  // Registration endpoint
   app.post("/api/register", async (req, res, next) => {
     try {
-      const existingUser = await storage.getUserByUsername(req.body.username);
+      const { username, email, password } = req.body;
+      
+      // Check if username already exists
+      const existingUser = await storage.getUserByUsername(username);
       if (existingUser) {
         return res.status(400).json({ message: "Username already exists" });
       }
-
+      
+      // Hash password and create user
+      const hashedPassword = await hashPassword(password);
       const user = await storage.createUser({
-        ...req.body,
-        password: await hashPassword(req.body.password),
+        username,
+        email,
+        password: hashedPassword,
       });
 
+      // Log the user in after registration
       req.login(user, (err) => {
         if (err) return next(err);
-        // Don't send password to client
+        
+        // Remove password from response
         const { password, ...userWithoutPassword } = user;
-        res.status(201).json(userWithoutPassword);
+        return res.status(201).json(userWithoutPassword);
       });
-    } catch (err) {
-      next(err);
+    } catch (error) {
+      console.error("Registration error:", error);
+      res.status(500).json({ message: "Server error during registration" });
     }
   });
 
+  // Login endpoint
   app.post("/api/login", (req, res, next) => {
     passport.authenticate("local", (err, user, info) => {
       if (err) return next(err);
-      
       if (!user) {
-        return res.status(401).json({ message: "Invalid username or password" });
+        return res.status(401).json({ message: info?.message || "Authentication failed" });
       }
       
       req.login(user, (err) => {
         if (err) return next(err);
         
-        // Don't send password to client
+        // Remove password from response
         const { password, ...userWithoutPassword } = user;
         return res.json(userWithoutPassword);
       });
     })(req, res, next);
   });
 
+  // Logout endpoint
   app.post("/api/logout", (req, res, next) => {
     req.logout((err) => {
       if (err) return next(err);
@@ -133,13 +134,14 @@ export function setupAuth(app: Express) {
     });
   });
 
+  // Get current user endpoint
   app.get("/api/user", (req, res) => {
     if (!req.isAuthenticated()) {
       return res.status(401).json({ message: "Not authenticated" });
     }
     
-    // Don't send password to client
-    const { password, ...userWithoutPassword } = req.user;
+    // Remove password from response
+    const { password, ...userWithoutPassword } = req.user as User;
     res.json(userWithoutPassword);
   });
 }

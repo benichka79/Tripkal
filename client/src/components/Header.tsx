@@ -3,23 +3,37 @@ import { Link, useLocation } from 'wouter';
 import { Button } from '@/components/ui/button';
 import { 
   Plane, 
-  Hotel, 
-  Car, 
-  Globe,
   Heart, 
   User, 
-  Menu 
+  Menu,
+  LogOut,
+  Settings,
+  UserCircle 
 } from 'lucide-react';
+import { useAuth } from '@/hooks/use-auth';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 
 interface HeaderProps {
   className?: string;
 }
 
 const Header: React.FC<HeaderProps> = ({ className }) => {
-  const [location] = useLocation();
+  const [location, setLocation] = useLocation();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const { user, logoutMutation } = useAuth();
 
   const isActive = (path: string) => location === path;
+  
+  const handleLogout = () => {
+    logoutMutation.mutate();
+  };
 
   return (
     <header className={`bg-[#002A3A] text-white ${className}`}>
@@ -42,16 +56,58 @@ const Header: React.FC<HeaderProps> = ({ className }) => {
             <Button variant="ghost" size="icon" className="text-white hover:text-gray-200">
               <Heart className="h-5 w-5" />
             </Button>
-            <Link href="/auth">
-              <Button variant="ghost" size="icon" className="text-white hover:text-gray-200">
-                <User className="h-5 w-5" />
-              </Button>
-            </Link>
-            <Link href="/auth">
-              <Button variant="ghost" className="text-white text-sm font-medium hover:text-gray-200 hidden sm:flex">
-                Log in
-              </Button>
-            </Link>
+            
+            {user ? (
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button variant="ghost" size="icon" className="relative w-8 h-8 rounded-full">
+                    <Avatar className="w-8 h-8 border border-white/20">
+                      <AvatarFallback className="text-sm bg-blue-600 text-white">
+                        {user.username.substring(0, 2).toUpperCase()}
+                      </AvatarFallback>
+                    </Avatar>
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end" className="w-56">
+                  <DropdownMenuItem disabled className="flex flex-col items-start pt-2 pb-3">
+                    <span className="font-medium">{user.username}</span>
+                    <span className="text-sm text-muted-foreground">{user.email}</span>
+                  </DropdownMenuItem>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem className="cursor-pointer" onClick={() => setLocation('/account')}>
+                    <UserCircle className="mr-2 h-4 w-4" />
+                    <span>My Account</span>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem className="cursor-pointer" onClick={() => setLocation('/bookings')}>
+                    <Plane className="mr-2 h-4 w-4" />
+                    <span>My Bookings</span>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem className="cursor-pointer" onClick={() => setLocation('/settings')}>
+                    <Settings className="mr-2 h-4 w-4" />
+                    <span>Settings</span>
+                  </DropdownMenuItem>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem className="cursor-pointer text-red-500 focus:text-red-500" onClick={handleLogout}>
+                    <LogOut className="mr-2 h-4 w-4" />
+                    <span>Log out</span>
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            ) : (
+              <>
+                <Link href="/auth">
+                  <Button variant="ghost" size="icon" className="text-white hover:text-gray-200">
+                    <User className="h-5 w-5" />
+                  </Button>
+                </Link>
+                <Link href="/auth">
+                  <Button variant="ghost" className="text-white text-sm font-medium hover:text-gray-200 hidden sm:flex">
+                    Log in
+                  </Button>
+                </Link>
+              </>
+            )}
+            
             <Button 
               variant="ghost" 
               size="icon" 
@@ -91,15 +147,52 @@ const Header: React.FC<HeaderProps> = ({ className }) => {
                 </Button>
               </Link>
 
-              <Link href="/auth">
-                <Button 
-                  variant="ghost" 
-                  className="w-full justify-start bg-transparent hover:bg-white/10 text-white"
-                >
-                  <User className="mr-2 h-4 w-4" />
-                  Log in
-                </Button>
-              </Link>
+              {user ? (
+                <>
+                  <Button 
+                    variant="ghost"
+                    className="w-full justify-start bg-transparent hover:bg-white/10 text-white"
+                    onClick={() => {
+                      setMobileMenuOpen(false);
+                      setLocation('/account');
+                    }}
+                  >
+                    <UserCircle className="mr-2 h-4 w-4" />
+                    My Account
+                  </Button>
+                  
+                  <Button 
+                    variant="ghost"
+                    className="w-full justify-start bg-transparent hover:bg-white/10 text-white"
+                    onClick={() => {
+                      setMobileMenuOpen(false);
+                      setLocation('/bookings');
+                    }}
+                  >
+                    <Plane className="mr-2 h-4 w-4" />
+                    My Bookings
+                  </Button>
+                  
+                  <Button 
+                    variant="ghost"
+                    className="w-full justify-start bg-transparent hover:bg-white/10 text-white"
+                    onClick={handleLogout}
+                  >
+                    <LogOut className="mr-2 h-4 w-4" />
+                    Log out
+                  </Button>
+                </>
+              ) : (
+                <Link href="/auth">
+                  <Button 
+                    variant="ghost" 
+                    className="w-full justify-start bg-transparent hover:bg-white/10 text-white"
+                  >
+                    <User className="mr-2 h-4 w-4" />
+                    Log in
+                  </Button>
+                </Link>
+              )}
             </nav>
           </div>
         )}
