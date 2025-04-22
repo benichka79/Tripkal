@@ -5,6 +5,8 @@ import {
   hotels, type Hotel, type InsertHotel,
   carRentals, type CarRental, type InsertCarRental 
 } from "@shared/schema";
+import { db } from "./db";
+import { eq, and, ilike, or, sql } from "drizzle-orm";
 
 export interface IStorage {
   // User methods
@@ -248,4 +250,207 @@ export class MemStorage implements IStorage {
   }
 }
 
-export const storage = new MemStorage();
+export class DatabaseStorage implements IStorage {
+  // User methods
+  async getUser(id: number): Promise<User | undefined> {
+    const [user] = await db.select().from(users).where(eq(users.id, id));
+    return user || undefined;
+  }
+
+  async getUserByUsername(username: string): Promise<User | undefined> {
+    const [user] = await db.select().from(users).where(eq(users.username, username));
+    return user || undefined;
+  }
+
+  async createUser(insertUser: InsertUser): Promise<User> {
+    const [user] = await db
+      .insert(users)
+      .values(insertUser)
+      .returning();
+    return user;
+  }
+  
+  // Destination methods
+  async getDestinations(): Promise<Destination[]> {
+    return await db.select().from(destinations);
+  }
+  
+  async getDestination(id: number): Promise<Destination | undefined> {
+    const [destination] = await db.select().from(destinations).where(eq(destinations.id, id));
+    return destination || undefined;
+  }
+  
+  async getDestinationByAirportCode(code: string): Promise<Destination | undefined> {
+    const [destination] = await db.select().from(destinations).where(eq(destinations.airportCode, code));
+    return destination || undefined;
+  }
+  
+  async searchDestinations(query: string): Promise<Destination[]> {
+    return await db.select().from(destinations).where(
+      or(
+        ilike(destinations.name, `%${query}%`),
+        ilike(destinations.country, `%${query}%`),
+        ilike(destinations.airportCode, `%${query}%`)
+      )
+    );
+  }
+  
+  async createDestination(insertDestination: InsertDestination): Promise<Destination> {
+    const [destination] = await db
+      .insert(destinations)
+      .values(insertDestination)
+      .returning();
+    return destination;
+  }
+  
+  // Flight methods
+  async getFlights(): Promise<Flight[]> {
+    return await db.select().from(flights);
+  }
+  
+  async getFlight(id: number): Promise<Flight | undefined> {
+    const [flight] = await db.select().from(flights).where(eq(flights.id, id));
+    return flight || undefined;
+  }
+  
+  async searchFlights(
+    originId: number, 
+    destinationId: number, 
+    departureDate: Date, 
+    returnDate?: Date
+  ): Promise<Flight[]> {
+    // Create a SQL condition for matching the departure date (just the date part, not time)
+    const departureDateStr = departureDate.toISOString().split('T')[0];
+    
+    let query = db.select().from(flights).where(
+      and(
+        eq(flights.originId, originId),
+        eq(flights.destinationId, destinationId),
+        sql`DATE(${flights.departureDate}) = ${departureDateStr}`
+      )
+    );
+    
+    // Add return date condition if provided
+    if (returnDate) {
+      const returnDateStr = returnDate.toISOString().split('T')[0];
+      query = query.where(sql`DATE(${flights.returnDate}) = ${returnDateStr}`);
+    }
+    
+    return await query;
+  }
+  
+  async createFlight(insertFlight: InsertFlight): Promise<Flight> {
+    const [flight] = await db
+      .insert(flights)
+      .values(insertFlight)
+      .returning();
+    return flight;
+  }
+  
+  // Hotel methods
+  async getHotels(): Promise<Hotel[]> {
+    return await db.select().from(hotels);
+  }
+  
+  async getHotel(id: number): Promise<Hotel | undefined> {
+    const [hotel] = await db.select().from(hotels).where(eq(hotels.id, id));
+    return hotel || undefined;
+  }
+  
+  async searchHotels(destinationId: number): Promise<Hotel[]> {
+    return await db.select().from(hotels).where(eq(hotels.destinationId, destinationId));
+  }
+  
+  async createHotel(insertHotel: InsertHotel): Promise<Hotel> {
+    const [hotel] = await db
+      .insert(hotels)
+      .values(insertHotel)
+      .returning();
+    return hotel;
+  }
+  
+  // Car Rental methods
+  async getCarRentals(): Promise<CarRental[]> {
+    return await db.select().from(carRentals);
+  }
+  
+  async getCarRental(id: number): Promise<CarRental | undefined> {
+    const [carRental] = await db.select().from(carRentals).where(eq(carRentals.id, id));
+    return carRental || undefined;
+  }
+  
+  async searchCarRentals(destinationId: number): Promise<CarRental[]> {
+    return await db.select().from(carRentals).where(eq(carRentals.destinationId, destinationId));
+  }
+  
+  async createCarRental(insertCarRental: InsertCarRental): Promise<CarRental> {
+    const [carRental] = await db
+      .insert(carRentals)
+      .values(insertCarRental)
+      .returning();
+    return carRental;
+  }
+}
+
+// Initialize with database storage
+export const storage = new DatabaseStorage();
+
+// Seed initial data if needed
+async function seedInitialData() {
+  const destinationsCount = await db.select({ count: sql`count(*)` }).from(destinations);
+  
+  if (destinationsCount[0].count === 0) {
+    // Add initial destinations
+    const initialDestinations = [
+      {
+        name: "Tel Aviv",
+        country: "Israel",
+        countryCode: "IL",
+        airportCode: "TLV",
+        imageUrl: "https://images.unsplash.com/photo-1544971587-b842c27f8e1b?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&h=675&q=80"
+      },
+      {
+        name: "New York",
+        country: "United States",
+        countryCode: "US",
+        airportCode: "JFK",
+        imageUrl: "https://images.unsplash.com/photo-1496442226666-8d4d0e62e6e9?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&h=675&q=80"
+      },
+      {
+        name: "London",
+        country: "United Kingdom",
+        countryCode: "GB",
+        airportCode: "LHR",
+        imageUrl: "https://images.unsplash.com/photo-1513635269975-59663e0ac1ad?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&h=675&q=80"
+      },
+      {
+        name: "Paris",
+        country: "France",
+        countryCode: "FR",
+        airportCode: "CDG",
+        imageUrl: "https://images.unsplash.com/photo-1499856871958-5b9627545d1a?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&h=675&q=80"
+      },
+      {
+        name: "Bangkok",
+        country: "Thailand",
+        countryCode: "TH",
+        airportCode: "BKK",
+        imageUrl: "https://images.unsplash.com/photo-1508009603885-50cf7c8dd861?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&h=675&q=80"
+      },
+      {
+        name: "Tokyo",
+        country: "Japan",
+        countryCode: "JP",
+        airportCode: "HND",
+        imageUrl: "https://images.unsplash.com/photo-1536098561742-ca998e48cbcc?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&h=675&q=80"
+      }
+    ];
+    
+    for (const dest of initialDestinations) {
+      await storage.createDestination(dest);
+    }
+  }
+}
+
+// Run the seed function (this will execute when the module is imported)
+seedInitialData().catch(console.error);

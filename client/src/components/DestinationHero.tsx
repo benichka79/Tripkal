@@ -17,12 +17,12 @@ const DestinationHero: React.FC = () => {
           {/* Overlay Content */}
           <div className="absolute inset-0 bg-gradient-to-r from-black/60 to-transparent flex flex-col justify-center p-8">
             <p className="text-white font-medium mb-2">Can't decide where to go?</p>
-            <h2 className="text-white text-3xl md:text-4xl font-bold mb-6">Explore every<br />destination</h2>
+            <h2 className="text-white text-3xl md:text-4xl font-bold mb-6">Discover your<br />perfect journey</h2>
             <Link href="/explore-everywhere">
               <Button 
                 className="bg-white text-gray-800 hover:bg-gray-100 font-medium rounded-md py-3 px-6 inline-block transition-colors shadow-md w-max"
               >
-                Search flights Everywhere
+                Explore Destinations
               </Button>
             </Link>
           </div>
