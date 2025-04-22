@@ -83,10 +83,10 @@ const InfoSection: React.FC = () => {
             <div>
               <h3 className="text-lg font-semibold mb-3">Can I book a flexible flight ticket?</h3>
               <p className="text-gray-600">
-                We understand how important it is to have flexible vacation plans. Sometimes, you can pay an extra 
-                fee for an amendable airline ticket, so look out for this option as you book. You can also look for 
-                hotels and car rental options with free cancellation, so you can book now and amend or even cancel 
-                later if you need to.
+                We understand how important it is to have flexible travel plans. Sometimes, you can pay an extra 
+                fee for an amendable airline ticket, so look out for this option as you book. Many airlines offer 
+                flexible booking options that allow you to change your flight dates or even cancel if needed, 
+                providing peace of mind when planning your journey.
               </p>
             </div>
           </div>
