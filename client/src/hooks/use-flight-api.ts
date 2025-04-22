@@ -133,7 +133,7 @@ export interface AirportResponse {
 }
 
 export function useSearchAirports(keyword: string | null) {
-  return useQuery({
+  return useQuery<AirportResponse>({
     queryKey: ['airports', keyword],
     queryFn: async () => {
       if (!keyword || keyword.length < 2) {
@@ -148,15 +148,18 @@ export function useSearchAirports(keyword: string | null) {
         return result;
       } catch (error) {
         console.error('Airport search error:', error);
-        throw error;
+        // Return empty data on error to prevent UI breaking
+        return { data: [] } as AirportResponse;
       }
     },
     enabled: !!keyword && keyword.length >= 2,
+    staleTime: 1000 * 60 * 5, // Cache results for 5 minutes
+    refetchOnWindowFocus: false,
   });
 }
 
 export function useSearchFlights(params: SearchParams | null) {
-  return useQuery({
+  return useQuery<FlightOffersResponse | null>({
     queryKey: ['flights', params],
     queryFn: async () => {
       if (!params) return null;
@@ -169,8 +172,16 @@ export function useSearchFlights(params: SearchParams | null) {
         }
       });
       
-      return apiRequest<FlightOffersResponse>(`/api/flights/amadeus/search?${queryParams.toString()}`);
+      try {
+        const result = await apiRequest<FlightOffersResponse>(`/api/flights/amadeus/search?${queryParams.toString()}`);
+        return result;
+      } catch (error) {
+        console.error('Flight search error:', error);
+        throw error;
+      }
     },
     enabled: !!params,
+    staleTime: 1000 * 60 * 10, // Cache results for 10 minutes
+    refetchOnWindowFocus: false,
   });
 }

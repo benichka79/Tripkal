@@ -10,6 +10,7 @@ import FlightResults from "@/pages/FlightResults";
 import Hotels from "@/pages/Hotels";
 import CarRental from "@/pages/CarRental";
 import AuthPage from "@/pages/auth-page";
+import AdminDashboard from "@/pages/AdminDashboard";
 import { AuthProvider } from "@/hooks/use-auth";
 import { ProtectedRoute } from "@/lib/protected-route";
 
@@ -22,6 +23,7 @@ function Router() {
       <Route path="/hotels" component={Hotels} />
       <Route path="/car-rental" component={CarRental} />
       <Route path="/auth" component={AuthPage} />
+      <Route path="/admin" component={AdminDashboard} />
       <Route component={NotFound} />
     </Switch>
   );
