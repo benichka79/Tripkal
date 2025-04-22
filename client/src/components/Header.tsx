@@ -27,41 +27,14 @@ const Header: React.FC<HeaderProps> = ({ className }) => {
         <div className="flex items-center justify-between">
           {/* Logo */}
           <Link href="/" className="flex items-center">
-            <svg className="h-8" viewBox="0 0 140 32" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <circle cx="16" cy="16" r="12" fill="#0770E3" />
+            <svg className="h-10" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <circle cx="16" cy="16" r="14" fill="#0770E3" />
               <path
                 d="M16 6c-5.523 0-10 4.477-10 10s4.477 10 10 10 10-4.477 10-10S21.523 6 16 6zm4 15l-4-4-4 4-2-2 4-4-4-4 2-2 4 4 4-4 2 2-4 4 4 4-2 2z"
                 fill="#fff"
               />
-              <path
-                d="M35 10h10v1.5h-4v8h-2v-8h-4V10z"
-                fill="#fff"
-              />
-              <path 
-                d="M49 10h2v9.5h-2V10z"
-                fill="#fff"
-              />
-              <path
-                d="M57 10h2v9.5h-2V10z"
-                fill="#fff"
-              />
-              <path
-                d="M63.5 10h6v1.5h-2v8h-2v-8h-2V10z"
-                fill="#fff"
-              />
-              <path
-                d="M73 10h2v9.5h-2V10z"
-                fill="#fff"
-              />
-              <path
-                d="M79 10h2l2.5 6 2.5-6h2l-3.5 9.5h-2L79 10z"
-                fill="#fff"
-              />
-              <path
-                d="M93 10h8v1.5h-6v2h5v1.5h-5v2.5h6v1.5h-8V10z"
-                fill="#fff"
-              />
             </svg>
+            <span className="text-white text-xl font-bold ml-2">Tripkal</span>
           </Link>
           
           {/* Right Navigation */}
