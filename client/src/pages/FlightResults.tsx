@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useLocation } from 'wouter';
-import { useSearchFlights, type SearchParams } from '@/hooks/use-flight-api';
+import { useSearchFlights, type SearchParams, type FlightOffer, type Itinerary } from '@/hooks/use-flight-api';
 import { format, parseISO, intervalToDuration } from 'date-fns';
 import { Plane, ArrowRight, Clock, Users, Filter, X, LoaderCircle } from 'lucide-react';
 
@@ -115,15 +115,15 @@ export default function FlightResults() {
 
   // Get unique airlines
   const airlines = flightResults?.data 
-    ? [...new Set(flightResults.data.flatMap(offer => offer.validatingAirlineCodes))]
+    ? Array.from(new Set(flightResults.data.flatMap(offer => offer.validatingAirlineCodes)))
     : [];
 
   // Filter and sort results
   const filteredResults = flightResults?.data 
-    ? flightResults.data.filter(offer => {
+    ? flightResults.data.filter((offer) => {
         // Filter by direct flights if enabled
         if (directOnly) {
-          const allDirect = offer.itineraries.every(it => 
+          const allDirect = offer.itineraries.every((it) => 
             it.segments.length === 1
           );
           if (!allDirect) return false;
@@ -131,7 +131,7 @@ export default function FlightResults() {
         
         // Filter by selected airlines
         if (selectedAirlines.length > 0) {
-          const hasSelectedAirline = offer.validatingAirlineCodes.some(code => 
+          const hasSelectedAirline = offer.validatingAirlineCodes.some((code) => 
             selectedAirlines.includes(code)
           );
           if (!hasSelectedAirline) return false;
@@ -144,8 +144,8 @@ export default function FlightResults() {
           return parseFloat(a.price.total) - parseFloat(b.price.total);
         } else if (sortBy === 'duration') {
           // Get total duration across all itineraries
-          const getDuration = (offer: any) => {
-            return offer.itineraries.reduce((total: number, it: any) => {
+          const getDuration = (offer: FlightOffer) => {
+            return offer.itineraries.reduce((total: number, it: Itinerary) => {
               const matches = it.duration.match(/PT(?:(\d+)H)?(?:(\d+)M)?/);
               if (!matches) return total;
               const hours = matches[1] ? parseInt(matches[1]) : 0;

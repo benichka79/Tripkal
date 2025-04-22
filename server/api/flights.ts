@@ -5,9 +5,9 @@ const router = Router();
 
 /**
  * Search for flights
- * GET /api/flights/search
+ * GET /api/flights/amadeus/search
  */
-router.get('/search', async (req, res) => {
+router.get('/amadeus/search', async (req, res) => {
   try {
     const {
       originLocationCode,
@@ -61,9 +61,9 @@ router.get('/search', async (req, res) => {
 
 /**
  * Search for airports
- * GET /api/flights/airports
+ * GET /api/flights/amadeus/airports
  */
-router.get('/airports', async (req, res) => {
+router.get('/amadeus/airports', async (req, res) => {
   try {
     const { keyword } = req.query;
 
