@@ -40,17 +40,18 @@ const Header: React.FC<HeaderProps> = ({ className }) => {
           {/* Right Navigation */}
           <div className="flex items-center space-x-4">
             <Button variant="ghost" size="icon" className="text-white hover:text-gray-200">
-              <Globe className="h-5 w-5" />
-            </Button>
-            <Button variant="ghost" size="icon" className="text-white hover:text-gray-200">
               <Heart className="h-5 w-5" />
             </Button>
-            <Button variant="ghost" size="icon" className="text-white hover:text-gray-200">
-              <User className="h-5 w-5" />
-            </Button>
-            <Button variant="ghost" className="text-white text-sm font-medium hover:text-gray-200 hidden sm:flex">
-              Log in
-            </Button>
+            <Link href="/auth">
+              <Button variant="ghost" size="icon" className="text-white hover:text-gray-200">
+                <User className="h-5 w-5" />
+              </Button>
+            </Link>
+            <Link href="/auth">
+              <Button variant="ghost" className="text-white text-sm font-medium hover:text-gray-200 hidden sm:flex">
+                Log in
+              </Button>
+            </Link>
             <Button 
               variant="ghost" 
               size="icon" 
@@ -74,16 +75,6 @@ const Header: React.FC<HeaderProps> = ({ className }) => {
               Flights
             </Button>
           </Link>
-          <Link href="/explore-everywhere">
-            <Button 
-              variant={isActive("/explore-everywhere") ? "default" : "ghost"} 
-              className={isActive("/explore-everywhere") ? "bg-[#0770E3] text-white" : "bg-transparent hover:bg-white/10 text-white"}
-              size="sm"
-            >
-              <Globe className="mr-2 h-4 w-4" />
-              Explore Everywhere
-            </Button>
-          </Link>
         </div>
         
         {/* Mobile Menu */}
@@ -99,21 +90,16 @@ const Header: React.FC<HeaderProps> = ({ className }) => {
                   Flights
                 </Button>
               </Link>
-              <Link href="/explore-everywhere">
+
+              <Link href="/auth">
                 <Button 
                   variant="ghost" 
                   className="w-full justify-start bg-transparent hover:bg-white/10 text-white"
                 >
-                  <Globe className="mr-2 h-4 w-4" />
-                  Explore Everywhere
+                  <User className="mr-2 h-4 w-4" />
+                  Log in
                 </Button>
               </Link>
-              <Button 
-                variant="ghost" 
-                className="w-full justify-start bg-transparent hover:bg-white/10 text-white"
-              >
-                Log in
-              </Button>
             </nav>
           </div>
         )}

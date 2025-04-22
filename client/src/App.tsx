@@ -9,7 +9,9 @@ import Flights from "@/pages/Flights";
 import FlightResults from "@/pages/FlightResults";
 import Hotels from "@/pages/Hotels";
 import CarRental from "@/pages/CarRental";
-import ExploreEverywhere from "@/pages/ExploreEverywhere";
+import AuthPage from "@/pages/auth-page";
+import { AuthProvider } from "@/hooks/use-auth";
+import { ProtectedRoute } from "@/lib/protected-route";
 
 function Router() {
   return (
@@ -19,7 +21,7 @@ function Router() {
       <Route path="/flights/results" component={FlightResults} />
       <Route path="/hotels" component={Hotels} />
       <Route path="/car-rental" component={CarRental} />
-      <Route path="/explore-everywhere" component={ExploreEverywhere} />
+      <Route path="/auth" component={AuthPage} />
       <Route component={NotFound} />
     </Switch>
   );
@@ -28,10 +30,12 @@ function Router() {
 function App() {
   return (
     <QueryClientProvider client={queryClient}>
-      <TooltipProvider>
-        <Toaster />
-        <Router />
-      </TooltipProvider>
+      <AuthProvider>
+        <TooltipProvider>
+          <Toaster />
+          <Router />
+        </TooltipProvider>
+      </AuthProvider>
     </QueryClientProvider>
   );
 }
