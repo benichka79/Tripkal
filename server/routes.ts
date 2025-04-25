@@ -5,6 +5,14 @@ import { insertDestinationSchema, insertFlightSchema, insertHotelSchema, insertC
 import { z } from "zod";
 import flightsRouter from "./api/flights";
 import { setupAuth } from "./auth";
+import { Router } from 'express';
+import testRouter from './api/test';
+import amadeusRouter from './api/amadeus';
+
+const router = Router();
+
+router.use('/api/test', testRouter);
+router.use('/api/flights', flightsRouter);
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Set up authentication routes
@@ -14,7 +22,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
   const httpServer = createServer(app);
 
   // API routes
-  app.use("/api/flights/amadeus", flightsRouter);
+  router.use('/api/flights/amadeus', flightsRouter);
+  app.use('/api/amadeus', amadeusRouter);
   
   // Destinations
   app.get("/api/destinations", async (req, res) => {
@@ -326,3 +335,5 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   return httpServer;
 }
+
+export default router;

@@ -140,7 +140,7 @@ export function useSearchAirports(keyword: string | null) {
         return { data: [] } as AirportResponse;
       }
       console.log('Searching airports with keyword:', keyword);
-      const url = `/api/flights/amadeus/airports?keyword=${encodeURIComponent(keyword)}`;
+      const url = `/api/amadeus/airports?keyword=${encodeURIComponent(keyword)}`;
       console.log('API request URL:', url);
       try {
         const result = await apiRequest<AirportResponse>(url);
@@ -159,21 +159,36 @@ export function useSearchAirports(keyword: string | null) {
 }
 
 export function useSearchFlights(params: SearchParams | null) {
-  return useQuery<FlightOffersResponse | null>({
+  return useQuery<{ data: FlightOffersResponse } | null>({
     queryKey: ['flights', params],
     queryFn: async () => {
       if (!params) return null;
       
+      // Map parameters to server's expected format
+      const serverParams = {
+        origin: params.originLocationCode,
+        destination: params.destinationLocationCode,
+        departureDate: params.departureDate,
+        returnDate: params.returnDate,
+        adults: params.adults?.toString() || '1',
+        children: params.children?.toString() || '0',
+        infants: params.infants?.toString() || '0',
+        travelClass: params.travelClass || 'ECONOMY',
+        nonStop: params.nonStop?.toString() || 'false',
+        currencyCode: params.currencyCode || 'USD',
+        maxResults: params.max?.toString() || '5'
+      };
+      
       // Convert params to query string
       const queryParams = new URLSearchParams();
-      Object.entries(params).forEach(([key, value]) => {
+      Object.entries(serverParams).forEach(([key, value]) => {
         if (value !== undefined && value !== null) {
           queryParams.append(key, value.toString());
         }
       });
       
       try {
-        const result = await apiRequest<FlightOffersResponse>(`/api/flights/amadeus/search?${queryParams.toString()}`);
+        const result = await apiRequest<{ data: FlightOffersResponse }>(`/api/amadeus/flights/search?${queryParams.toString()}`);
         return result;
       } catch (error) {
         console.error('Flight search error:', error);

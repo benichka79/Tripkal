@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useLocation } from 'wouter';
-import { useSearchFlights, type SearchParams, type FlightOffer, type Itinerary } from '@/hooks/use-flight-api';
+import { useSearchFlights, type SearchParams, type FlightOffer, type Itinerary, FlightOffersResponse } from '@/hooks/use-flight-api';
 import { format, parseISO, intervalToDuration } from 'date-fns';
 import { Plane, ArrowRight, Clock, Users, Filter, X, LoaderCircle } from 'lucide-react';
 
@@ -63,12 +63,12 @@ function formatDateTime(dateTime: string): { date: string; time: string } {
 }
 
 export default function FlightResults() {
-  const [location] = useLocation();
+  const [location, setLocation] = useLocation();
   const searchParams = new URLSearchParams(window.location.search);
   
   // Extract search parameters
   const [searchCriteria, setSearchCriteria] = useState<SearchParams | null>(null);
-  const [sortBy, setSortBy] = useState<string>('price');
+  const [sortBy, setSortBy] = useState<'price' | 'duration'>('price');
   const [showFilters, setShowFilters] = useState<boolean>(false);
   const [selectedAirlines, setSelectedAirlines] = useState<string[]>([]);
   const [directOnly, setDirectOnly] = useState<boolean>(false);
@@ -76,9 +76,9 @@ export default function FlightResults() {
   // Prepare search parameters
   useEffect(() => {
     const params: SearchParams = {
-      originLocationCode: searchParams.get('originCode') || '',
-      destinationLocationCode: searchParams.get('destinationCode') || '',
-      departureDate: searchParams.get('departDate') || '',
+      originLocationCode: searchParams.get('origin') || '',
+      destinationLocationCode: searchParams.get('destination') || '',
+      departureDate: searchParams.get('departureDate') || '',
       adults: parseInt(searchParams.get('adults') || '1'),
     };
 
@@ -95,11 +95,11 @@ export default function FlightResults() {
       params.infants = parseInt(searchParams.get('infants') || '0');
     }
     
-    if (searchParams.get('cabinClass')) {
-      params.travelClass = searchParams.get('cabinClass') as any;
+    if (searchParams.get('travelClass')) {
+      params.travelClass = searchParams.get('travelClass') as any;
     }
     
-    if (searchParams.get('directFlights') === 'true') {
+    if (searchParams.get('nonStop') === 'true') {
       params.nonStop = true;
       setDirectOnly(true);
     }
@@ -114,13 +114,13 @@ export default function FlightResults() {
   const { data: flightResults, isLoading, isError, error } = useSearchFlights(searchCriteria);
 
   // Get unique airlines
-  const airlines = flightResults?.data 
-    ? Array.from(new Set(flightResults.data.flatMap(offer => offer.validatingAirlineCodes)))
+  const airlines = flightResults?.data?.data 
+    ? Array.from(new Set(flightResults.data.data.flatMap((offer: FlightOffer) => offer.validatingAirlineCodes)))
     : [];
 
   // Filter and sort results
-  const filteredResults = flightResults?.data 
-    ? flightResults.data.filter((offer) => {
+  const filteredResults = flightResults?.data?.data 
+    ? flightResults.data.data.filter((offer: FlightOffer) => {
         // Filter by direct flights if enabled
         if (directOnly) {
           const allDirect = offer.itineraries.every((it) => 
@@ -162,10 +162,18 @@ export default function FlightResults() {
 
   // Get airline name from code
   const getAirlineName = (code: string) => {
-    if (!flightResults || !flightResults.dictionaries || !flightResults.dictionaries.carriers) {
+    if (!flightResults?.data?.dictionaries?.carriers) {
       return code;
     }
-    return flightResults.dictionaries.carriers[code] || code;
+    return flightResults.data.dictionaries.carriers[code] || code;
+  };
+
+  const handleSelectFlight = (offer: FlightOffer) => {
+    // Store the selected flight in localStorage or state management
+    localStorage.setItem('selectedFlight', JSON.stringify(offer));
+    
+    // Navigate to the booking page
+    setLocation('/booking');
   };
 
   return (
@@ -208,7 +216,7 @@ export default function FlightResults() {
         <div className="flex flex-wrap justify-between items-center mb-4 gap-2">
           <div className="flex items-center gap-2">
             <span className="text-sm">Sort by:</span>
-            <Select value={sortBy} onValueChange={setSortBy}>
+            <Select value={sortBy} onValueChange={(value: 'price' | 'duration') => setSortBy(value)}>
               <SelectTrigger className="w-40">
                 <SelectValue placeholder="Sort by" />
               </SelectTrigger>
@@ -405,7 +413,10 @@ export default function FlightResults() {
                     <div className="mt-4 md:mt-0 md:ml-4 flex flex-col items-end justify-between">
                       <div className="text-2xl font-bold text-[#0770E3]">{totalPrice}</div>
                       <div className="text-sm text-gray-500">Total price for all passengers</div>
-                      <Button className="mt-2 bg-[#0770E3] hover:bg-blue-700">
+                      <Button 
+                        className="mt-2 bg-[#0770E3] hover:bg-blue-700"
+                        onClick={() => handleSelectFlight(offer)}
+                      >
                         Select
                       </Button>
                     </div>

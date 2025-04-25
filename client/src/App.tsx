@@ -7,6 +7,8 @@ import NotFound from "@/pages/not-found";
 import Home from "@/pages/Home";
 import Flights from "@/pages/Flights";
 import FlightResults from "@/pages/FlightResults";
+import Booking from "@/pages/Booking";
+import BookingSummary from "@/pages/BookingSummary";
 import Hotels from "@/pages/Hotels";
 import CarRental from "@/pages/CarRental";
 import AuthPage from "@/pages/auth-page";
@@ -20,6 +22,8 @@ function Router() {
       <Route path="/" component={Home} />
       <Route path="/flights" component={Flights} />
       <Route path="/flights/results" component={FlightResults} />
+      <Route path="/booking" component={Booking} />
+      <Route path="/booking/summary" component={BookingSummary} />
       <Route path="/hotels" component={Hotels} />
       <Route path="/car-rental" component={CarRental} />
       <Route path="/auth" component={AuthPage} />

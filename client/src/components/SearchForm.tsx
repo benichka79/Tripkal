@@ -41,12 +41,14 @@ const formSchema = z.object({
   destinationCode: z.string().min(1, {
     message: "Destination code is required.",
   }),
-  departDate: z.date().optional(),
+  departDate: z.date({
+    required_error: "Please select a departure date",
+  }),
   returnDate: z.date().optional(),
   travelers: z.object({
-    adults: z.number().min(1).default(1),
-    children: z.number().min(0).default(0),
-    infants: z.number().min(0).default(0),
+    adults: z.number().min(1).max(9).default(1),
+    children: z.number().min(0).max(9).default(0),
+    infants: z.number().min(0).max(9).default(0),
   }),
   cabinClass: z.enum(['Economy', 'PremiumEconomy', 'Business', 'First']).default('Economy'),
   nearbyAirports: z.boolean().default(false),
@@ -81,17 +83,22 @@ const SearchForm: React.FC<SearchFormProps> = ({ type = 'flights', className }) 
     console.log('Search form data:', data);
     
     if (type === 'flights') {
+      // Validate required fields
+      if (!data.departDate) {
+        form.setError('departDate', {
+          type: 'required',
+          message: 'Please select a departure date'
+        });
+        return;
+      }
+
       // Create query params for flight search
       const queryParams = new URLSearchParams({
-        originCode: data.originCode,
-        destinationCode: data.destinationCode,
+        origin: data.originCode,
+        destination: data.destinationCode,
+        departureDate: format(data.departDate, 'yyyy-MM-dd'),
         adults: String(data.travelers.adults)
       });
-      
-      // Add departure date if available
-      if (data.departDate) {
-        queryParams.append('departDate', format(data.departDate, 'yyyy-MM-dd'));
-      }
       
       // Add return date if available
       if (data.returnDate) {
@@ -115,7 +122,7 @@ const SearchForm: React.FC<SearchFormProps> = ({ type = 'flights', className }) 
         'First': 'FIRST'
       };
       
-      queryParams.append('cabinClass', cabinClassMap[data.cabinClass]);
+      queryParams.append('travelClass', cabinClassMap[data.cabinClass]);
       
       if (data.directFlights) {
         queryParams.append('nonStop', 'true');
@@ -286,105 +293,108 @@ const SearchForm: React.FC<SearchFormProps> = ({ type = 'flights', className }) 
                   <div className="space-y-4">
                     <div>
                       <h3 className="font-medium mb-2">Passengers</h3>
-                      <div className="space-y-2">
+                      <div className="space-y-4">
                         <div className="flex items-center justify-between">
-                          <span>Adults</span>
-                          <div className="flex items-center space-x-2">
-                            <Button
+                          <div>
+                            <div className="font-medium">Adults (12+ years)</div>
+                          </div>
+                          <div className="flex items-center gap-2">
+                            <button
                               type="button"
-                              variant="outline"
-                              size="sm"
-                              className="h-8 w-8 p-0"
                               onClick={() => {
                                 const current = form.getValues().travelers.adults;
                                 if (current > 1) {
                                   form.setValue('travelers.adults', current - 1);
                                 }
                               }}
+                              className="inline-flex h-10 w-10 items-center justify-center rounded-md border border-input bg-background text-sm font-medium ring-offset-background transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50"
                             >
                               -
-                            </Button>
-                            <span>{form.getValues().travelers.adults}</span>
-                            <Button
+                            </button>
+                            <span className="w-8 text-center">{form.getValues().travelers.adults}</span>
+                            <button
                               type="button"
-                              variant="outline"
-                              size="sm"
-                              className="h-8 w-8 p-0"
                               onClick={() => {
                                 const current = form.getValues().travelers.adults;
-                                form.setValue('travelers.adults', current + 1);
+                                if (current < 9) {
+                                  form.setValue('travelers.adults', current + 1);
+                                }
                               }}
+                              className="inline-flex h-10 w-10 items-center justify-center rounded-md border border-input bg-background text-sm font-medium ring-offset-background transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50"
                             >
                               +
-                            </Button>
+                            </button>
                           </div>
                         </div>
+
                         <div className="flex items-center justify-between">
-                          <span>Children</span>
-                          <div className="flex items-center space-x-2">
-                            <Button
+                          <div>
+                            <div className="font-medium">Children (2-11 years)</div>
+                          </div>
+                          <div className="flex items-center gap-2">
+                            <button
                               type="button"
-                              variant="outline"
-                              size="sm"
-                              className="h-8 w-8 p-0"
                               onClick={() => {
                                 const current = form.getValues().travelers.children;
                                 if (current > 0) {
                                   form.setValue('travelers.children', current - 1);
                                 }
                               }}
+                              className="inline-flex h-10 w-10 items-center justify-center rounded-md border border-input bg-background text-sm font-medium ring-offset-background transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50"
                             >
                               -
-                            </Button>
-                            <span>{form.getValues().travelers.children}</span>
-                            <Button
+                            </button>
+                            <span className="w-8 text-center">{form.getValues().travelers.children}</span>
+                            <button
                               type="button"
-                              variant="outline"
-                              size="sm"
-                              className="h-8 w-8 p-0"
                               onClick={() => {
                                 const current = form.getValues().travelers.children;
-                                form.setValue('travelers.children', current + 1);
+                                if (current < 9) {
+                                  form.setValue('travelers.children', current + 1);
+                                }
                               }}
+                              className="inline-flex h-10 w-10 items-center justify-center rounded-md border border-input bg-background text-sm font-medium ring-offset-background transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50"
                             >
                               +
-                            </Button>
+                            </button>
                           </div>
                         </div>
+
                         <div className="flex items-center justify-between">
-                          <span>Infants</span>
-                          <div className="flex items-center space-x-2">
-                            <Button
+                          <div>
+                            <div className="font-medium">Infants (0-1 years)</div>
+                          </div>
+                          <div className="flex items-center gap-2">
+                            <button
                               type="button"
-                              variant="outline"
-                              size="sm"
-                              className="h-8 w-8 p-0"
                               onClick={() => {
                                 const current = form.getValues().travelers.infants;
                                 if (current > 0) {
                                   form.setValue('travelers.infants', current - 1);
                                 }
                               }}
+                              className="inline-flex h-10 w-10 items-center justify-center rounded-md border border-input bg-background text-sm font-medium ring-offset-background transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50"
                             >
                               -
-                            </Button>
-                            <span>{form.getValues().travelers.infants}</span>
-                            <Button
+                            </button>
+                            <span className="w-8 text-center">{form.getValues().travelers.infants}</span>
+                            <button
                               type="button"
-                              variant="outline"
-                              size="sm"
-                              className="h-8 w-8 p-0"
                               onClick={() => {
                                 const current = form.getValues().travelers.infants;
-                                form.setValue('travelers.infants', current + 1);
+                                if (current < 9) {
+                                  form.setValue('travelers.infants', current + 1);
+                                }
                               }}
+                              className="inline-flex h-10 w-10 items-center justify-center rounded-md border border-input bg-background text-sm font-medium ring-offset-background transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50"
                             >
                               +
-                            </Button>
+                            </button>
                           </div>
                         </div>
                       </div>
                     </div>
+
                     <div>
                       <h3 className="font-medium mb-2">Cabin class</h3>
                       <div className="space-y-2">
@@ -392,6 +402,7 @@ const SearchForm: React.FC<SearchFormProps> = ({ type = 'flights', className }) 
                           <label key={cabinClass} className="flex items-center space-x-2">
                             <input
                               type="radio"
+                              name="cabinClass"
                               checked={form.getValues().cabinClass === cabinClass}
                               onChange={() => form.setValue('cabinClass', cabinClass)}
                               className="rounded-full"
